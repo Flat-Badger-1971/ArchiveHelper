@@ -644,7 +644,9 @@ function AH.ShareData(shareType, value, instant, stackCount)
     AH.Debug("Shared: " .. encoded)
 end
 
-function AH.HandleDataShare(_, info)
+function AH.HandleDataShare(unitTag, info)
+    AH.Debug(d("|cff9900[AH Recv]|r unit=" .. tostring(unitTag) .. " info=" .. tostring(info)))
+
     local shareType = tonumber(tostring(info):sub(1, 1))
     local shareData = tonumber(tostring(info):sub(2))
 
@@ -694,7 +696,10 @@ function AH.HandleDataShare(_, info)
             local data = tostring(info)
 
             if (data:len() > 7) then
-                local name, unitTag = getOtherPlayer()
+                local name = unitTag and GetUnitName(unitTag) or nil
+                if (not name or name == "") then
+                    name, unitTag = getOtherPlayer()
+                end
 
                 AH.GroupChat(data, name, unitTag)
             end
@@ -707,6 +712,42 @@ function AH.HandleDataShare(_, info)
     elseif (shareType == AH.SHARE.SHARING) then
         AH.AH_SHARING = true
         AH.Debug("Received sharing notification")
+    elseif (shareType == AH.SHARE.TRACKER_SYNC) then
+        if (shareData) then
+            local rawStr = tostring(info)
+            local abilityId = tonumber(rawStr:sub(2, 7))
+            local count = tonumber(rawStr:sub(8))
+
+            if (abilityId == 0) then
+                if (AH.ClearPartnerDuoTracker) then
+                    AH.ClearPartnerDuoTracker()
+                end
+                AH.Debug("Cleared duo tracker partner data")
+                return
+            elseif (abilityId == 1) then
+                if (AH.ClearPartnerVerses) then
+                    AH.ClearPartnerVerses()
+                end
+                AH.Debug("Cleared duo tracker partner verses")
+                return
+            end
+
+            local name = unitTag and GetUnitName(unitTag) or nil
+            if (not name or name == "") then
+                name, unitTag = getOtherPlayer()
+            end
+
+            if (AH.SyncDuoSelection) then
+                AH.SyncDuoSelection(abilityId, count, name, unitTag)
+            end
+
+            AH.Debug("Synced duo tracker ability: " .. tostring(abilityId))
+        end
+    elseif (shareType == AH.SHARE.TRACKER_REQUEST) then
+        if (AH.BroadcastDuoTrackerState) then
+            AH.BroadcastDuoTrackerState()
+        end
+        AH.Debug("Received duo tracker sync request")
     end
 end
 

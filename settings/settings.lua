@@ -165,7 +165,7 @@ local function buildOptions()
         optional = yellow:Colorize(GetString(_G.ARCHIVEHELPER_OPTIONAL_LIBS_CHAT))
     end
 
-    if (not _G.LibDataShare) then
+    if (not _G.LibGroupBroadcast) then
         if (optional ~= "") then
             optional = optional .. AH.LF
         end
@@ -739,6 +739,75 @@ local function buildOptions()
             return not AH.Vars.MarkIgnore
         end
     }
+
+        options[#options + 1] = {
+        type = "header",
+        name = "Duo Verse & Vision Tracker",
+        width = "full"
+    }
+
+    options[#options + 1] = {
+        type = "checkbox",
+        name = "Show Duo Tracker Window",
+        tooltip = "Displays a movable, resizable overlay showing verses and visions selected by you and your duo partner inside the Infinite Archive.",
+        getFunc = function()
+            return AH.Vars.ShowDuoTracker
+        end,
+        setFunc = function(value)
+            AH.Vars.ShowDuoTracker = value
+            if (AH.UpdateDuoTrackerVisibility) then
+                AH.UpdateDuoTrackerVisibility()
+            end
+        end,
+        width = "full"
+    }
+
+    options[#options + 1] = {
+        type = "checkbox",
+        name = "Preview / Unlock Tracker Window",
+        tooltip = "Temporarily shows the tracker window outside the Infinite Archive so you can drag and resize it.",
+        getFunc = function()
+            return false
+        end,
+        setFunc = function(value)
+            if (AH.SetDuoTrackerPreview) then
+                AH.SetDuoTrackerPreview(value)
+            end
+        end,
+        disabled = function()
+            return not AH.Vars.ShowDuoTracker
+        end,
+        width = "full"
+    }
+
+    options[#options + 1] = {
+        type = "button",
+        name = "Reset Tracker Position & Size",
+        func = function()
+            if (AH.ResetDuoTrackerPosition) then
+                AH.ResetDuoTrackerPosition()
+            end
+        end,
+        disabled = function()
+            return not AH.Vars.ShowDuoTracker
+        end,
+        width = "half"
+    }
+
+    options[#options + 1] = {
+        type = "button",
+        name = "Clear Tracked Picks",
+        func = function()
+            if (AH.ResetDuoTracker) then
+                AH.ResetDuoTracker()
+            end
+        end,
+        disabled = function()
+            return not AH.Vars.ShowDuoTracker
+        end,
+        width = "half"
+    }
+
 
     return options
 end

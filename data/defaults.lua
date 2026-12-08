@@ -28,6 +28,8 @@ _G.ArchiveHelper = {
         ShowSelection = true,
         ShowStacks = true,
         ShowTimer = true,
+        ShowDuoTracker = true,
+        DuoTrackerPosition = { left = 120, top = 220, width = 380, height = 340 },
         TerrainWarnings = true,
         Theatre = true,
         UseDisplayName = false
@@ -59,7 +61,7 @@ _G.ArchiveHelper = {
     Shards = {},
     TerrainWarnings = true,
     Tomeshells = {Solo = 4, Duo = 8},
-    DATA_ID = 28, -- map id for libDataShare
+    DATA_ID = 428, -- map id for libDataShare
     DEBUG = false,
     ICONS = {
         ACH = {name = "login/login_icon_yield", colour = {1, 0, 0, 1}},
@@ -90,7 +92,9 @@ _G.ArchiveHelper = {
         GW = 4,
         ABILITY = 5,
         CROSSING = 6,
-        SHARING = 7
+        SHARING = 7,
+        TRACKER_SYNC = 8,
+        TRACKER_REQUEST = 9
     },
     SKILL_TYPE_PET = 999,
     SORCERER = 2,

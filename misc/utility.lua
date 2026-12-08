@@ -122,8 +122,38 @@ function AH.CompatibilityCheck()
 end
 
 function AH.CheckDataShareLib()
-    if (_G.LibDataShare) then
-        AH.Share = _G.LibDataShare:RegisterMap(AH.Name, AH.DATA_ID, AH.HandleDataShare)
+    local LGB = _G.LibGroupBroadcast
+    if (LGB) then
+        local handler = LGB:RegisterHandler(AH.Name)
+        handler:SetDisplayName("Archive Helper")
+        handler:SetDescription("Shares Infinite Archive verses, visions, tomeshells, and markers with group members.")
+
+        local protocol = handler:DeclareProtocol(AH.DATA_ID, "ArchiveHelperData")
+        protocol:AddField(LGB.CreateNumericField("info", {
+            minValue = 0,
+            numBits = 32,
+        }))
+        protocol:OnData(function(unitTag, data)
+            if (not AreUnitsEqual("player", unitTag) and data and data.info) then
+                AH.HandleDataShare(unitTag, data.info)
+            end
+        end)
+
+        local isFinalized = protocol:Finalize({
+            isRelevantInCombat = true,
+            replaceQueuedMessages = false,
+        })
+
+        local function send(info)
+            if (isFinalized and IsUnitGrouped("player") and info) then
+                protocol:Send({ info = tonumber(info) })
+            end
+        end
+
+        AH.Share = {
+            SendData = function(_, info) send(info) end,
+            QueueData = function(_, info) send(info) end,
+        }
     end
 end
 
@@ -319,12 +349,14 @@ local colours = {
 
 function AH.GroupChat(abilityData, name, unitTag)
     if (IsInstanceEndlessDungeon()) then
+        local rawStr = tostring(abilityData)
+        local parsedId = tonumber(rawStr:sub(2, 7))
+        local parsedCount = tonumber(rawStr:sub(8))
+        if (AH.RecordDuoSelection) then
+            AH.RecordDuoSelection(parsedId, parsedCount, name, unitTag)
+        end
+
         if (AH.Vars.ShowSelection) then
-            if (AH.Vars.UseDisplayName) then
-                name = ZO_LinkHandler_CreateDisplayNameLink(GetUnitDisplayName(unitTag or "player"))
-            else
-                name = AH.LC.Format(name or GetUnitName("player"))
-            end
 
             abilityData = tostring(abilityData)
 
