@@ -178,7 +178,6 @@ local achievementIds = {
 
 AH.ACHIEVEMENTS = {
     IDS = AH.LC.BuildList(achievementIds),
-
 }
 
 AH.SKILL_TYPE_BUFFS = {
