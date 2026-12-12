@@ -122,7 +122,7 @@ function AH.CompatibilityCheck()
 end
 
 function AH.CheckDataShareLib()
-    local LGB = _G.LibGroupBroadcast
+    local LGB = LibGroupBroadcast
     if (LGB) then
         local handler = LGB:RegisterHandler(AH.Name)
         handler:SetDisplayName("Archive Helper")
@@ -165,6 +165,7 @@ function AH.GetActualGroupType()
         local groupSize = GetGroupSize()
 
         if (groupSize == 0 or groupType == solo) then
+            ---@diagnostic disable-next-line: cast-local-type
             groupType = solo
         else
             local size = 0
@@ -176,6 +177,7 @@ function AH.GetActualGroupType()
             end
 
             if (size == 1) then
+                ---@diagnostic disable-next-line: cast-local-type
                 groupType = solo
             end
 
@@ -392,7 +394,7 @@ function AH.GroupChat(abilityData, name, unitTag)
                         message = message .. " "
                         message =
                             message ..
-                            yellow:Colorize("(" .. ZO_CachedStrFormat(_G.ARCHIVEHELPER_COUNT, count, 3) .. ")")
+                            yellow:Colorize("(" .. ZO_CachedStrFormat(ARCHIVEHELPER_COUNT, count, 3) .. ")")
                     end
                 elseif (count > 1) then
                     message = message .. " " .. yellow:Colorize("(" .. count .. ")")
@@ -405,7 +407,7 @@ function AH.GroupChat(abilityData, name, unitTag)
                 AH.Name,
                 message,
                 false,
-                (not _G.pChat or not _G.pChat.db or _G.pChat.db.groupNames <= 2) and AH.Name or ""
+                (not pChat or not pChat.db or pChat.db.groupNames <= 2) and AH.Name or ""
             )
         end
     end
@@ -419,7 +421,7 @@ function AH.ToggleCrossingHelper()
     end
 
     if (not AH.IsInCrossing and not AH.DEBUG) then
-        local message = GetString(_G.ARCHIVEHELPER_CROSSING_INVALID)
+        local message = GetString(ARCHIVEHELPER_CROSSING_INVALID)
 
         if (AH.Chat) then
             AH.Chat:SetTagColor(AH.LC.ZOSPurple)

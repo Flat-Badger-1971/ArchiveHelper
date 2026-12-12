@@ -1,4 +1,4 @@
-_G.ArchiveHelper = {
+ArchiveHelper = {
     LC = LibFBCommon,
     Defaults = {
         Auditor = false,

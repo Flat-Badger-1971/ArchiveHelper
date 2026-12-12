@@ -1,4 +1,4 @@
-local AH = _G.ArchiveHelper
+local AH = ArchiveHelper
 
 function AH.HandleSlashCommand(parameters)
     local options = {}

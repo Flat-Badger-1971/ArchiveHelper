@@ -746,14 +746,14 @@ local function buildOptions()
 
     options[#options + 1] = {
         type = "header",
-        name = "Duo Verse & Vision Tracker",
+        name = GetString(ARCHIVEHELPER_DUO_NAME),
         width = "full"
     }
 
     options[#options + 1] = {
         type = "checkbox",
-        name = "Show Duo Tracker Window",
-        tooltip = "Displays a movable, resizable overlay showing verses and visions selected by you and your duo partner inside the Infinite Archive.",
+        name = GetString(ARCHIVEHELPER_DUO_SHOW),
+        tooltip = GetString(ARCHIVEHELPER_DUO_SHOW_TOOLTIP),
         getFunc = function()
             return AH.Vars.ShowDuoTracker
         end,
@@ -768,8 +768,8 @@ local function buildOptions()
 
     options[#options + 1] = {
         type = "checkbox",
-        name = "Preview / Unlock Tracker Window",
-        tooltip = "Temporarily shows the tracker window outside the Infinite Archive so you can drag and resize it.",
+        name = GetString(ARCHIVEHELPER_DUO_PREVIEW),
+        tooltip = GetString(ARCHIVEHELPER_DUO_PREVIEW_TOOLTIP),
         getFunc = function()
             return false
         end,
@@ -786,7 +786,7 @@ local function buildOptions()
 
     options[#options + 1] = {
         type = "button",
-        name = "Reset Tracker Position & Size",
+        name = GetString(ARCHIVEHELPER_DUO_RESET),
         func = function()
             if (AH.ResetDuoTrackerPosition) then
                 AH.ResetDuoTrackerPosition()
@@ -800,7 +800,7 @@ local function buildOptions()
 
     options[#options + 1] = {
         type = "button",
-        name = "Clear Tracked Picks",
+        name = GetString(ARCHIVEHELPER_DUO_CLEAR),
         func = function()
             if (AH.ResetDuoTracker) then
                 AH.ResetDuoTracker()

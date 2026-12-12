@@ -153,7 +153,7 @@ end
 local function getMaxTomes()
     -- for the purposes of this check, players with companions count as solo
     AH.TomeGroupType = AH.GetActualGroupType()
-    if (AH.TomeGroupType == _G.ENDLESS_DUNGEON_GROUP_TYPE_SOLO) then
+    if (AH.TomeGroupType == ENDLESS_DUNGEON_GROUP_TYPE_SOLO) then
         return AH.Tomeshells.Solo
     else
         return AH.Tomeshells.Duo
@@ -667,7 +667,7 @@ function AH.HandleDataShare(unitTag, info)
 
         tomesLeft = (tomesLeft < 0) and 0 or tomesLeft
 
-        local message = ZO_CachedStrFormat(_G.ARCHIVEHELPER_TOMESHELL_COUNT, tomesLeft)
+        local message = ZO_CachedStrFormat(ARCHIVEHELPER_TOMESHELL_COUNT, tomesLeft)
 
         if (AH.TomeCount) then
             AH.TomeCount:SetText(message)
