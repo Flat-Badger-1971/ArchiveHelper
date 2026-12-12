@@ -1,5 +1,4 @@
 -- French localisation
--- luacheck: ignore 631
 local L = function(k, v)
     ZO_CreateStringId("ARCHIVEHELPER_" .. k, v)
 end
@@ -28,10 +27,18 @@ L("CROSSING_TITLE", "Aide pour le Gué traître")
 L(
     "CROSSING_INSTRUCTIONS",
     "Trouvez l'interrupteur correspondant au début du chemin et sélectionnez-le dans la liste déroulante ci-dessous (1 est le plus à gauche, 6 le plus à droite)." ..
-        " Puis, si nécessaire, trouvez la 2ème étape ou la fin du chemin, jusqu'à ce qu'il ne reste qu'une solution."
+    " Puis, si nécessaire, trouvez la 2ème étape ou la fin du chemin, jusqu'à ce qu'il ne reste qu'une solution."
 )
 L("CYCLE_BOSS", "Phase de boss à venir")
 L("DEN_TIMER", "<<1[0s restantes/1s restante/$ds restantes]>>")
+L("DUO_CLEAR", "Effacer les sélections suivies")
+L("DUO_NAME", "Suivi Duo des Versets & Visions")
+L("DUO_PREVIEW", "Aperçu / Déverrouiller la fenêtre de suivi")
+L("DUO_PREVIEW_TOOLTIP", "Affiche temporairement la fenêtre de suivi en dehors de l'Archive Infinie afin que vous puissiez la déplacer et redimensionner.")
+L("DUO_RESET", "Réinitialiser la position et la taille du suivi")
+L("DUO_SHOW", "Afficher la fenêtre de suivi Duo")
+L("DUO_SHOW_TOOLTIP",
+    "Affiche une superposition déplaçable et redimensionnable montrant les versets et visions sélectionnés par vous et votre partenaire duo à l'intérieur de l'Archive Infinie.")
 L("FABLED", "fabule")
 L("FABLED_MARKER", "Mettre un marqueur de cible sur les Fables")
 L(
@@ -44,12 +51,12 @@ L("GW", "Gw le pillard")
 L("GW_MARKER", "Ajouter un marqueur de cible sur Gw le pillard")
 L("GW_PLAY", "Jouer un son quand Gw est marqué")
 L("HERD", "Rassemblez les lueurs fantômes")
-L("HERD_FAIL", "assez") -- Vous n'avez pas assez rassemblé de lueurs fantômes
+L("HERD_FAIL", "assez")     -- Vous n'avez pas assez rassemblé de lueurs fantômes
 L("HERD_SUCCESS", "ramené") -- Vous avez ramené les lueurs fantômes
 L("MARAUDER_MARKER", "Mettre un marqueur de cible sur les Maraudeurs")
 L("MARAUDER_INCOMING_PLAY", "Jouer un son à l'arrivée d'un Maraudeur")
 L("OPTIONAL_LIBS_CHAT", "Archive Helper fonctionne mieux si LibChatMessage est installé.")
-L("OPTIONAL_LIBS_SHARE", "Pour que le mode Duo fonctionne correctement, veuillez installer LibDataShare.")
+L("OPTIONAL_LIBS_SHARE", "Pour que le mode Duo fonctionne correctement, veuillez installer libGroupBroadcast.")
 L("PREVENT", "Empêcher de sélectionner un bienfait par erreur")
 L(
     "PREVENT_TOOLTIP",
@@ -75,7 +82,7 @@ L("SHOW_CROSSING_HELPER", "Afficher l'aide dans le Gué traître")
 
 L(
     "SHOW_COUNT_TOOLTIP",
-    "Pour que le mode Duo fonctionne correctement, l'autre joueur doit avoir installé cet addon. Les deux joueurs doivent également avoir installé LibDataShare."
+    "Pour que le mode Duo fonctionne correctement, l'autre joueur doit avoir installé cet addon. Les deux joueurs doivent également avoir installé libGroupBroadcast."
 )
 L("SHOW_ECHO", "Afficher un minuteur dans l'Antre aux échos")
 L("SHOW_SELECTION", "Afficher vos choix de bienfaits en discussion")

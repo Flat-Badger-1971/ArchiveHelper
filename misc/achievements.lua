@@ -1,4 +1,4 @@
-local AH = _G.ArchiveHelper
+local AH = ArchiveHelper
 
 AH.MissingAbilities = {}
 
@@ -40,8 +40,18 @@ function AH.GetAbilities(achievementIdToFind)
 end
 
 function AH.CheckAbilities(text, abilities)
+    local formattedText = AH.LC.Format(zo_strformat("<<1>>", text))
+
     for _, ability in ipairs(abilities) do
-        if (text:find(ability.name, 1, true)) then
+        local formattedAbility = zo_strformat("<<1>>", ability.name)
+        if (formattedText == formattedAbility) then
+            return ability.id
+        end
+    end
+
+    for _, ability in ipairs(abilities) do
+        local formattedAbility = zo_strformat("<<1>>", ability.name)
+        if (formattedText:find(formattedAbility, 1, true)) then
             return ability.id
         end
     end
@@ -66,9 +76,9 @@ function AH.FindMissingAbilityIds(event, id)
     ZO_ClearNumericallyIndexedTable(AH.MissingAbilities)
 
     for _, achievementId in ipairs(achievementIds) do
-        local status = AH.GetAchievementStatus(achievementId)
+        local status = AH.LC.GetAchievementStatus(achievementId)
 
-        if (status ~= _G.ZO_ACHIEVEMENTS_COMPLETION_STATUS.COMPLETE) then
+        if (status ~= ZO_ACHIEVEMENTS_COMPLETION_STATUS.COMPLETE) then
             table.insert(incomplete, achievementId)
         end
     end
@@ -86,10 +96,10 @@ function AH.FindMissingAbilityIds(event, id)
         for criterionNumber = 1, numCriteria do
             local description, completed, required = GetAchievementCriterion(achievementId, criterionNumber)
 
-            if (completed ~= required) then
+            if (completed < required) then
                 local aid = AH.CheckAbilities(description, abilities)
 
-                if (not AH.IsRecorded(aid, AH.MissingAbilities, achievementId)) then
+                if (aid ~= 0 and not AH.IsRecorded(aid, AH.MissingAbilities, achievementId)) then
                     table.insert(AH.MissingAbilities, { id = aid, achievementId = achievementId })
                 end
             end
@@ -105,9 +115,9 @@ function AH.GetAbilityNeededForGeneralAchievement(abilityId)
 
     for _, achievementId in ipairs(achievements) do
         if (ZO_IsElementInNumericallyIndexedTable(AH.GENERAL, achievementId)) then
-            local status = AH.GetAchievementStatus(achievementId)
+            local status = AH.LC.GetAchievementStatus(achievementId)
 
-            if (status ~= _G.ZO_ACHIEVEMENTS_COMPLETION_STATUS.COMPLETE) then
+            if (status ~= ZO_ACHIEVEMENTS_COMPLETION_STATUS.COMPLETE) then
                 table.insert(neededFor, achievementId)
             end
         end

@@ -1,5 +1,5 @@
-local AH = _G.ArchiveHelper
-local tomeName = GetString(_G.ARCHIVEHELPER_TOMESHELL):lower()
+local AH = ArchiveHelper
+local tomeName = GetString(ARCHIVEHELPER_TOMESHELL):lower()
 local lastStun = 0
 local lastMapId = 0
 local sourceIds = {}
@@ -74,9 +74,9 @@ local function checkNotice()
     end
 
     if (stageCounter == stageTarget and cycleCounter ~= cycleTarget) then
-        message = AH.LC.Format(_G.ARCHIVEHELPER_CYCLE_BOSS)
+        message = AH.LC.Format(ARCHIVEHELPER_CYCLE_BOSS)
     elseif (cycleCounter == cycleTarget and stageCounter == stageTarget) then
-        message = AH.LC.Format(_G.ARCHIVEHELPER_ARC_BOSS)
+        message = AH.LC.Format(ARCHIVEHELPER_ARC_BOSS)
     end
 
     if (message) then
@@ -100,12 +100,14 @@ end
 local function onCompassUpdate()
     if (AH.InsideArchive and AH.Vars.CheckQuestItems and AH.InCombet) then
         if (AH.FoundQuestItem == false) then
+            ---@diagnostic disable-next-line: undefined-field
             local numPins = COMPASS.container:GetNumCenterOveredPins()
 
             if (numPins > 0) then
                 for pin = 1, numPins do
+                    ---@diagnostic disable-next-line: undefined-field
                     local pinType = COMPASS.container:GetCenterOveredPinType(pin)
-                    if (pinType == _G.MAP_PIN_TYPE_QUEST_INTERACT) then
+                    if (pinType == MAP_PIN_TYPE_QUEST_INTERACT) then
                         AH.FoundQuestItem = true
                     end
                 end
@@ -121,7 +123,7 @@ local function tomeCheck(...)
     local result = select(2, ...)
     local sourceName, _, targetName = select(7, ...)
 
-    if (result == _G.ACTION_RESULT_DIED or result == _G.ACTION_RESULT_DIED_XP) then
+    if (result == ACTION_RESULT_DIED or result == ACTION_RESULT_DIED_XP) then
         targetName = AH.LC.Format(targetName):lower()
         sourceName = AH.LC.Format(sourceName):lower()
 
@@ -130,7 +132,7 @@ local function tomeCheck(...)
             tomesTotal = tomesTotal + 1
             AH.PlayAlarm(AH.Sounds.Tomeshell)
 
-            if (AH.TomeGroupType ~= _G.ENDLESS_DUNGEON_GROUP_TYPE_SOLO) then
+            if (AH.TomeGroupType ~= ENDLESS_DUNGEON_GROUP_TYPE_SOLO) then
                 AH.ShareData(AH.SHARE.TOME, tomesFound, true)
             end
 
@@ -138,7 +140,7 @@ local function tomeCheck(...)
 
             tomesLeft = (tomesLeft < 0) and 0 or tomesLeft
 
-            local message = ZO_CachedStrFormat(_G.ARCHIVEHELPER_TOMESHELL_COUNT, tomesLeft)
+            local message = ZO_CachedStrFormat(ARCHIVEHELPER_TOMESHELL_COUNT, tomesLeft)
 
             if (AH.TomeCount) then
                 AH.TomeCount:SetText(message)
@@ -151,7 +153,7 @@ end
 local function getMaxTomes()
     -- for the purposes of this check, players with companions count as solo
     AH.TomeGroupType = AH.GetActualGroupType()
-    if (AH.TomeGroupType == _G.ENDLESS_DUNGEON_GROUP_TYPE_SOLO) then
+    if (AH.TomeGroupType == ENDLESS_DUNGEON_GROUP_TYPE_SOLO) then
         return AH.Tomeshells.Solo
     else
         return AH.Tomeshells.Duo
@@ -161,12 +163,12 @@ end
 local function startTomeCheck()
     AH.MaxTomes = getMaxTomes()
 
-    local message = ZO_CachedStrFormat(_G.ARCHIVEHELPER_TOMESHELL_COUNT, AH.MaxTomes)
+    local message = ZO_CachedStrFormat(ARCHIVEHELPER_TOMESHELL_COUNT, AH.MaxTomes)
 
     AH.ShowTomeshellCount()
     AH.TomeCount:SetText(message)
 
-    EVENT_MANAGER:RegisterForEvent(AH.Name .. "_Tome", _G.EVENT_COMBAT_EVENT, tomeCheck)
+    EVENT_MANAGER:RegisterForEvent(AH.Name .. "_Tome", EVENT_COMBAT_EVENT, tomeCheck)
 end
 
 local function stopTomeCheck()
@@ -175,7 +177,7 @@ local function stopTomeCheck()
         AH.Release("TomeCount")
     end
 
-    EVENT_MANAGER:UnregisterForEvent(AH.Name .. "_Tome", _G.EVENT_COMBAT_EVENT)
+    EVENT_MANAGER:UnregisterForEvent(AH.Name .. "_Tome", EVENT_COMBAT_EVENT)
 end
 
 local function checkSharing()
@@ -272,9 +274,9 @@ local function checkMessage(messageParams)
     if (AH.IsInEchoingDen) then
         local message = AH.LC.Format(messageParams:GetMainText()):lower()
         local secondaryMessage = AH.LC.Format(messageParams:GetSecondaryText() or ""):lower()
-        local start = AH.LC.Format(_G.ARCHIVEHELPER_HERD):lower()
-        local fail = AH.LC.Format(_G.ARCHIVEHELPER_HERD_FAIL):lower()
-        local success = AH.LC.Format(_G.ARCHIVEHELPER_HERD_SUCCESS):lower()
+        local start = AH.LC.Format(ARCHIVEHELPER_HERD):lower()
+        local fail = AH.LC.Format(ARCHIVEHELPER_HERD_FAIL):lower()
+        local success = AH.LC.Format(ARCHIVEHELPER_HERD_SUCCESS):lower()
 
         if (message:find(start, 1, true)) then
             AH.DenDone = false
@@ -292,8 +294,8 @@ local function checkMessage(messageParams)
     if (AH.IsInCrossing) then
         local message = AH.LC.Format(messageParams:GetMainText()):lower()
         local secondaryMessage = AH.LC.Format(messageParams:GetSecondaryText() or ""):lower()
-        local fail = AH.LC.Format(_G.ARCHIVEHELPER_CROSSING_FAIL):lower()
-        local success = AH.LC.Format(_G.ARCHIVEHELPER_CROSSING_SUCCESS):lower()
+        local fail = AH.LC.Format(ARCHIVEHELPER_CROSSING_FAIL):lower()
+        local success = AH.LC.Format(ARCHIVEHELPER_CROSSING_SUCCESS):lower()
 
         if
             (message:find(fail, 1, true) or message:find(success, 1, true) or secondaryMessage:find(fail, 1, true) or
@@ -644,7 +646,9 @@ function AH.ShareData(shareType, value, instant, stackCount)
     AH.Debug("Shared: " .. encoded)
 end
 
-function AH.HandleDataShare(_, info)
+function AH.HandleDataShare(unitTag, info)
+    AH.Debug(d("|cff9900[AH Recv]|r unit=" .. tostring(unitTag) .. " info=" .. tostring(info)))
+
     local shareType = tonumber(tostring(info):sub(1, 1))
     local shareData = tonumber(tostring(info):sub(2))
 
@@ -663,7 +667,7 @@ function AH.HandleDataShare(_, info)
 
         tomesLeft = (tomesLeft < 0) and 0 or tomesLeft
 
-        local message = ZO_CachedStrFormat(_G.ARCHIVEHELPER_TOMESHELL_COUNT, tomesLeft)
+        local message = ZO_CachedStrFormat(ARCHIVEHELPER_TOMESHELL_COUNT, tomesLeft)
 
         if (AH.TomeCount) then
             AH.TomeCount:SetText(message)
@@ -694,7 +698,11 @@ function AH.HandleDataShare(_, info)
             local data = tostring(info)
 
             if (data:len() > 7) then
-                local name, unitTag = getOtherPlayer()
+                local name = unitTag and GetUnitName(unitTag) or ""
+                if (name == "") then
+                    ---@diagnostic disable-next-line: cast-local-type
+                    name, unitTag = getOtherPlayer()
+                end
 
                 AH.GroupChat(data, name, unitTag)
             end
@@ -707,6 +715,43 @@ function AH.HandleDataShare(_, info)
     elseif (shareType == AH.SHARE.SHARING) then
         AH.AH_SHARING = true
         AH.Debug("Received sharing notification")
+    elseif (shareType == AH.SHARE.TRACKER_SYNC) then
+        if (shareData) then
+            local rawStr = tostring(info)
+            local abilityId = tonumber(rawStr:sub(2, 7))
+            local count = tonumber(rawStr:sub(8))
+
+            if (abilityId == 0) then
+                if (AH.ClearPartnerDuoTracker) then
+                    AH.ClearPartnerDuoTracker()
+                end
+                AH.Debug("Cleared duo tracker partner data")
+                return
+            elseif (abilityId == 1) then
+                if (AH.ClearPartnerVerses) then
+                    AH.ClearPartnerVerses()
+                end
+                AH.Debug("Cleared duo tracker partner verses")
+                return
+            end
+
+            local name = unitTag and GetUnitName(unitTag) or nil
+            if (not name or name == "") then
+                ---@diagnostic disable-next-line: cast-local-type
+                name, unitTag = getOtherPlayer()
+            end
+
+            if (AH.SyncDuoSelection) then
+                AH.SyncDuoSelection(abilityId, count, name, unitTag)
+            end
+
+            AH.Debug("Synced duo tracker ability: " .. tostring(abilityId))
+        end
+    elseif (shareType == AH.SHARE.TRACKER_REQUEST) then
+        if (AH.BroadcastDuoTrackerState) then
+            AH.BroadcastDuoTrackerState()
+        end
+        AH.Debug("Received duo tracker sync request")
     end
 end
 

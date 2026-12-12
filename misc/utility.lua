@@ -1,4 +1,4 @@
-local AH = _G.ArchiveHelper
+local AH = ArchiveHelper
 local archiveQuestIndexes = {}
 
 function AH.IsRecorded(id, list)
@@ -21,10 +21,10 @@ end
 
 function AH.Announce(achievementName, icon, remaining)
     local message =
-        ZO_CachedStrFormat(GetString(_G.ARCHIVEHELPER_PROGRESS), AH.LC.Yellow:Colorize(achievementName), remaining)
+        ZO_CachedStrFormat(GetString(ARCHIVEHELPER_PROGRESS), AH.LC.Yellow:Colorize(achievementName), remaining)
 
     if (AH.Vars.NotifyScreen) then
-        AH.LC.ScreenAnnounce(AH.LC.Format(_G.ARCHIVEHELPER_PROGRESS_ACHIEVEMENT), message, icon)
+        AH.LC.ScreenAnnounce(AH.LC.Format(ARCHIVEHELPER_PROGRESS_ACHIEVEMENT), message, icon)
     end
 
     if (AH.Vars.NotifyChat and AH.Chat) then
@@ -35,10 +35,10 @@ end
 function AH.EventNotifier(id)
     if (AH.Vars.Notify) then
         if (AH.ACHIEVEMENTS.IDS[id]) then
-            local status = AH.GetAchievementStatus(id)
+            local status = AH.LC.GetAchievementStatus(id)
             if
-                (status == _G.ZO_ACHIEVEMENTS_COMPLETION_STATUS.IN_PROGRESS or
-                    status == _G.ZO_ACHIEVEMENTS_COMPLETION_STATUS.IN_PROGRESS)
+                (status == ZO_ACHIEVEMENTS_COMPLETION_STATUS.IN_PROGRESS or
+                    status == ZO_ACHIEVEMENTS_COMPLETION_STATUS.IN_PROGRESS)
             then
                 local announce = true
 
@@ -114,7 +114,7 @@ function AH.GetArchiveQuestIndexes(rebuild)
 end
 
 function AH.CompatibilityCheck()
-    if (_G.LFM and _G.LFM.name == "LykeionsFabledMarker") then
+    if (LFM and LFM.name == "LykeionsFabledMarker") then
         return false
     end
 
@@ -122,8 +122,38 @@ function AH.CompatibilityCheck()
 end
 
 function AH.CheckDataShareLib()
-    if (_G.LibDataShare) then
-        AH.Share = _G.LibDataShare:RegisterMap(AH.Name, AH.DATA_ID, AH.HandleDataShare)
+    local LGB = LibGroupBroadcast
+    if (LGB) then
+        local handler = LGB:RegisterHandler(AH.Name)
+        handler:SetDisplayName("Archive Helper")
+        handler:SetDescription("Shares Infinite Archive verses, visions, tomeshells, and markers with group members.")
+
+        local protocol = handler:DeclareProtocol(AH.DATA_ID, "ArchiveHelperData")
+        protocol:AddField(LGB.CreateNumericField("info", {
+            minValue = 0,
+            numBits = 32,
+        }))
+        protocol:OnData(function(unitTag, data)
+            if (not AreUnitsEqual("player", unitTag) and data and data.info) then
+                AH.HandleDataShare(unitTag, data.info)
+            end
+        end)
+
+        local isFinalised = protocol:Finalize({
+            isRelevantInCombat = true,
+            replaceQueuedMessages = false,
+        })
+
+        local function send(info)
+            if (isFinalised and IsUnitGrouped("player") and info) then
+                protocol:Send({ info = tonumber(info) })
+            end
+        end
+
+        AH.Share = {
+            SendData = function(_, info) send(info) end,
+            QueueData = function(_, info) send(info) end,
+        }
     end
 end
 
@@ -135,6 +165,7 @@ function AH.GetActualGroupType()
         local groupSize = GetGroupSize()
 
         if (groupSize == 0 or groupType == solo) then
+            ---@diagnostic disable-next-line: cast-local-type
             groupType = solo
         else
             local size = 0
@@ -146,6 +177,7 @@ function AH.GetActualGroupType()
             end
 
             if (size == 1) then
+                ---@diagnostic disable-next-line: cast-local-type
                 groupType = solo
             end
 
@@ -241,7 +273,16 @@ function AH.UpdateSlottedSkills()
         end
     end
 
-    AH.SKILL_TYPES[AH.SKILL_TYPE_PET] = AH.SKILL_TYPES[AH.SKILL_TYPE_PET] or (GetUnitName("playerpet") ~= "")
+    local playerHasPet = false
+
+    for pet = 1, MAX_PET_UNIT_TAGS do
+        if (GetUnitName("playerpet" .. pet) ~= "") then
+            playerHasPet = true
+            break
+        end
+    end
+
+    AH.SKILL_TYPES[AH.SKILL_TYPE_PET] = AH.SKILL_TYPES[AH.SKILL_TYPE_PET] or playerHasPet
 end
 
 local function onEffectChanged(...)
@@ -297,7 +338,7 @@ function AH.HasSkills(abilityId)
 end
 
 function AH.IsAuditorActive()
-    local auditor = GetString(_G.ARCHIVEHELPER_AUDITOR_NAME)
+    local auditor = GetString(ARCHIVEHELPER_AUDITOR_NAME)
 
     for pet = 1, MAX_PET_UNIT_TAGS do
         local name = AH.LC.Format(GetUnitName(string.format("playerpet%s", tostring(pet))))
@@ -319,16 +360,17 @@ local colours = {
 
 function AH.GroupChat(abilityData, name, unitTag)
     if (IsInstanceEndlessDungeon()) then
-        if (AH.Vars.ShowSelection) then
-            if (AH.Vars.UseDisplayName) then
-                name = ZO_LinkHandler_CreateDisplayNameLink(GetUnitDisplayName(unitTag or "player"))
-            else
-                name = AH.LC.Format(name or GetUnitName("player"))
-            end
+        local rawStr = tostring(abilityData)
+        local parsedId = tonumber(rawStr:sub(2, 7))
+        local parsedCount = tonumber(rawStr:sub(8))
+        if (AH.RecordDuoSelection) then
+            AH.RecordDuoSelection(parsedId, parsedCount, name, unitTag)
+        end
 
+        if (AH.Vars.ShowSelection) then
             abilityData = tostring(abilityData)
 
-            local replaceText = _G.ARCHIVEHELPER_BUFF_SELECTED
+            local replaceText = ARCHIVEHELPER_BUFF_SELECTED
             local abilityId = tonumber(abilityData:sub(2, 7))
             local count = tonumber(abilityData:sub(8))
             local abilityInfo = AH.ABILITIES[abilityId]
@@ -340,7 +382,7 @@ function AH.GroupChat(abilityData, name, unitTag)
             local abilityLink = GetAbilityLink(abilityId, LINK_STYLE_BRACKETS)
 
             if (count == 999) then
-                replaceText = _G.ARCHIVEHELPER_RANDOM
+                replaceText = ARCHIVEHELPER_RANDOM
             end
 
             local message = ZO_CachedStrFormat(replaceText, name, colour:Colorize(abilityLink))
@@ -352,7 +394,7 @@ function AH.GroupChat(abilityData, name, unitTag)
                         message = message .. " "
                         message =
                             message ..
-                            yellow:Colorize("(" .. ZO_CachedStrFormat(_G.ARCHIVEHELPER_COUNT, count, 3) .. ")")
+                            yellow:Colorize("(" .. ZO_CachedStrFormat(ARCHIVEHELPER_COUNT, count, 3) .. ")")
                     end
                 elseif (count > 1) then
                     message = message .. " " .. yellow:Colorize("(" .. count .. ")")
@@ -365,7 +407,7 @@ function AH.GroupChat(abilityData, name, unitTag)
                 AH.Name,
                 message,
                 false,
-                (not _G.pChat or not _G.pChat.db or _G.pChat.db.groupNames <= 2) and AH.Name or ""
+                (not pChat or not pChat.db or pChat.db.groupNames <= 2) and AH.Name or ""
             )
         end
     end
@@ -379,7 +421,7 @@ function AH.ToggleCrossingHelper()
     end
 
     if (not AH.IsInCrossing and not AH.DEBUG) then
-        local message = GetString(_G.ARCHIVEHELPER_CROSSING_INVALID)
+        local message = GetString(ARCHIVEHELPER_CROSSING_INVALID)
 
         if (AH.Chat) then
             AH.Chat:SetTagColor(AH.LC.ZOSPurple)
@@ -392,34 +434,6 @@ function AH.ToggleCrossingHelper()
     if ((AH.CrossingHelperFrame and AH.CrossingHelperFrame:IsHidden()) or not AH.CrossingHelperFrame) then
         AH.ShowCrossingHelper(AH.DEBUG)
     end
-end
-
--- update 45 has removed this function for some reason
-function AH.GetAchievementStatus(achievementId)
-    local completed = 0
-    local total = 0
-    local numCriteria = GetAchievementNumCriteria(achievementId)
-
-    for criterionIndex = 1, numCriteria do
-        local _, numCompleted, numRequired = GetAchievementCriterion(achievementId, criterionIndex)
-
-        completed = completed + numCompleted
-        total = total + numRequired
-    end
-
-    if total > 0 then
-        if completed > 0 then
-            if completed == total then
-                return ZO_ACHIEVEMENTS_COMPLETION_STATUS.COMPLETE
-            else
-                return ZO_ACHIEVEMENTS_COMPLETION_STATUS.IN_PROGRESS
-            end
-        else
-            return ZO_ACHIEVEMENTS_COMPLETION_STATUS.INCOMPLETE
-        end
-    end
-
-    return ZO_ACHIEVEMENTS_COMPLETION_STATUS.NOT_APPLICABLE
 end
 
 function AH.Debug(message)
