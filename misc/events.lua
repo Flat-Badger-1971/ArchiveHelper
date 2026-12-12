@@ -98,7 +98,7 @@ local function onSelecting(_, buffControl)
 end
 
 local function onCompassUpdate()
-    if (AH.InsideArchive and AH.Vars.CheckQuestItems and AH.InCombet) then
+    if (AH.InsideArchive and AH.Vars.CheckQuestItems and AH.InCombat) then
         if (AH.FoundQuestItem == false) then
             ---@diagnostic disable-next-line: undefined-field
             local numPins = COMPASS.container:GetNumCenterOveredPins()
@@ -107,6 +107,7 @@ local function onCompassUpdate()
                 for pin = 1, numPins do
                     ---@diagnostic disable-next-line: undefined-field
                     local pinType = COMPASS.container:GetCenterOveredPinType(pin)
+
                     if (pinType == MAP_PIN_TYPE_QUEST_INTERACT) then
                         AH.FoundQuestItem = true
                     end
