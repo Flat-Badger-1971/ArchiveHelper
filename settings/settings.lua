@@ -169,6 +169,14 @@ local function buildOptions()
         optional = yellow:Colorize(GetString(ARCHIVEHELPER_OPTIONAL_LIBS_CHAT))
     end
 
+    if (not LibGroupBroadcast) then
+        if (optional ~= "") then
+            optional = optional .. AH.LF
+        end
+
+        optional = optional .. yellow:Colorize(GetString(ARCHIVEHELPER_OPTIONAL_LIBS_SHARE))
+    end
+
     local options = {
         [1] = {
             type = "description",
@@ -223,7 +231,8 @@ local function buildOptions()
         [6] = {
             type = "checkbox",
             name = AH.LC.Format(ARCHIVEHELPER_SHOW_SELECTION),
-            tooltip = AH.LC.Format(ARCHIVEHELPER_REQUIRES),
+            tooltip = AH.LC.Format(ARCHIVEHELPER_REQUIRES) ..
+                ". " .. AH.LC.Format(ARCHIVEHELPER_SHOW_COUNT_TOOLTIP),
             getFunc = function()
                 return AH.Vars.ShowSelection
             end,
@@ -368,6 +377,7 @@ local function buildOptions()
         [17] = {
             type = "checkbox",
             name = AH.LC.Format(ARCHIVEHELPER_SHOW_COUNT),
+            tooltip = AH.LC.Format(ARCHIVEHELPER_SHOW_COUNT_TOOLTIP),
             getFunc = function()
                 return AH.Vars.CountTomes
             end,
@@ -589,7 +599,8 @@ local function buildOptions()
         choices = favouriteChoices,
         choicesValues = favouriteChoiceValues,
         scrollable = true,
-        getFunc = function() end,
+        getFunc = function()
+        end,
         setFunc = function(value)
             if (ZO_IsElementInNumericallyIndexedTable(AH.Vars.Favourites, value)) then
                 return
@@ -609,7 +620,8 @@ local function buildOptions()
         choices = removeChoices,
         choicesValues = removeChoiceValues,
         scrollable = true,
-        getFunc = function() end,
+        getFunc = function()
+        end,
         setFunc = function(value)
             if (ZO_IsElementInNumericallyIndexedTable(AH.Vars.Favourites, value)) then
                 AH.Vars.Favourites =
@@ -675,7 +687,8 @@ local function buildOptions()
         choices = favouriteChoices,
         choicesValues = favouriteChoiceValues,
         scrollable = true,
-        getFunc = function() end,
+        getFunc = function()
+        end,
         setFunc = function(value)
             if (ZO_IsElementInNumericallyIndexedTable(AH.Vars.Ignore, value)) then
                 return
@@ -695,7 +708,8 @@ local function buildOptions()
         choices = removeIgnoreChoices,
         choicesValues = removeIgnoreChoiceValues,
         scrollable = true,
-        getFunc = function() end,
+        getFunc = function()
+        end,
         setFunc = function(value)
             if (ZO_IsElementInNumericallyIndexedTable(AH.Vars.Ignore, value)) then
                 AH.Vars.Ignore =
@@ -729,6 +743,75 @@ local function buildOptions()
             return not AH.Vars.MarkIgnore
         end
     }
+
+    options[#options + 1] = {
+        type = "header",
+        name = "Duo Verse & Vision Tracker",
+        width = "full"
+    }
+
+    options[#options + 1] = {
+        type = "checkbox",
+        name = "Show Duo Tracker Window",
+        tooltip = "Displays a movable, resizable overlay showing verses and visions selected by you and your duo partner inside the Infinite Archive.",
+        getFunc = function()
+            return AH.Vars.ShowDuoTracker
+        end,
+        setFunc = function(value)
+            AH.Vars.ShowDuoTracker = value
+            if (AH.UpdateDuoTrackerVisibility) then
+                AH.UpdateDuoTrackerVisibility()
+            end
+        end,
+        width = "full"
+    }
+
+    options[#options + 1] = {
+        type = "checkbox",
+        name = "Preview / Unlock Tracker Window",
+        tooltip = "Temporarily shows the tracker window outside the Infinite Archive so you can drag and resize it.",
+        getFunc = function()
+            return false
+        end,
+        setFunc = function(value)
+            if (AH.SetDuoTrackerPreview) then
+                AH.SetDuoTrackerPreview(value)
+            end
+        end,
+        disabled = function()
+            return not AH.Vars.ShowDuoTracker
+        end,
+        width = "full"
+    }
+
+    options[#options + 1] = {
+        type = "button",
+        name = "Reset Tracker Position & Size",
+        func = function()
+            if (AH.ResetDuoTrackerPosition) then
+                AH.ResetDuoTrackerPosition()
+            end
+        end,
+        disabled = function()
+            return not AH.Vars.ShowDuoTracker
+        end,
+        width = "half"
+    }
+
+    options[#options + 1] = {
+        type = "button",
+        name = "Clear Tracked Picks",
+        func = function()
+            if (AH.ResetDuoTracker) then
+                AH.ResetDuoTracker()
+            end
+        end,
+        disabled = function()
+            return not AH.Vars.ShowDuoTracker
+        end,
+        width = "half"
+    }
+
 
     return options
 end

@@ -82,7 +82,7 @@ end
 local function doChecks()
     local stage, cycle, arc = ENDLESS_DUNGEON_MANAGER:GetProgression()
 
-    AH.LIA:GetArchiveQuestIndices()
+    AH.GetArchiveQuestIndexes()
 
     AH.CHECK_MARAUDERS = AH.Vars.MarauderCheck
     AH.CHECK_FABLED = AH.Vars.FabledCheck
@@ -154,7 +154,6 @@ local function markerCheck()
 
         if (found and (not IsUnitDead("reticleover"))) then
             local marker = getAvailableMarker()
-
             AssignTargetMarkerToReticleTarget(marker)
 
             if ((found == gwText) and (not AH.FOUND_GW)) then
@@ -215,7 +214,7 @@ function AH.UnmarkCurrentTarget()
 end
 
 function AH.CombatCheck(_, incombat)
-    if (not AH.LIA:IsInsideArchive()) then
+    if (not AH.IsInsideArchive()) then
         return
     end
 
@@ -223,7 +222,7 @@ function AH.CombatCheck(_, incombat)
 
     check = check or AH.Vars.MarauderCheck or AH.Vars.ShardCheck or AH.Vars.GwCheck
 
-    if (check and AH.LIA:IsInsideArchive()) then
+    if (check and AH.InsideArchive) then
         if (not incombat) then
             EVENT_MANAGER:UnregisterForEvent(AH.Name .. "_Fabled", EVENT_COMBAT_EVENT)
             EVENT_MANAGER:UnregisterForEvent(AH.Name, EVENT_RETICLE_TARGET_CHANGED)
@@ -240,7 +239,7 @@ function AH.CombatCheck(_, incombat)
                 AH.Name,
                 EVENT_RETICLE_TARGET_CHANGED,
                 function()
-                    if (AH.LIA:IsInsideArchive()) then
+                    if (AH.InsideArchive) then
                         if (#AH.SearchText > 0) then
                             markerCheck()
                         end

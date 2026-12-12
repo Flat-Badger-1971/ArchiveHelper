@@ -15,8 +15,7 @@ AH.CLASSES = {
     OFFENCE = SI_ENDLESSDUNGEONBUFFBUCKETTYPE0,
     UTILITY = SI_ENDLESSDUNGEONBUFFBUCKETTYPE2
 }
---- @diagnostic enable undefined-global
-
+--- @diagnostic enable undefined-global1
 AH.ABILITIES = {
     [191802] = { ids = { 3796 }, class = AH.CLASSES.AVATAR },                                                  -- Bestial Transformation
     [191849] = { ids = { 3781, 3799, 3800, 3801 }, class = AH.CLASSES.OFFENCE },                               -- Flame Aura
@@ -179,11 +178,7 @@ local achievementIds = {
 
 AH.ACHIEVEMENTS = {
     IDS = AH.LC.BuildList(achievementIds),
-    LIMIT = {
-        3760,
-        3761,
-        3762 -- defeat thousands of maligraphies, really don't need this firing every time you kill something
-    }
+
 }
 
 AH.SKILL_TYPE_BUFFS = {

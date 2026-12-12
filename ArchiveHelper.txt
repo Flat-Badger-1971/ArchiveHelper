@@ -1,12 +1,12 @@
 ## Title: Archive Helper
 ## Description: Marks versions and visions on the buff selector for achievement requirements, avatars and favourites
 ## Author: Flat Badger
-## APIVersion: 101046
-## AddOnVersion: 1500
-## Version: 1.5.0
+## APIVersion: 101051 101052
+## AddOnVersion: 1600
+## Version: 1.6.0
 ## SavedVariables: ArchiveHelperSavedVars
-## DependsOn: LibFBCommon>=1006 LibSavedVars>=60007 LibAddonMenu-2.0>=35 LibInfiniteArchive>=1000
-## OptionalDependsOn: LykeionsFabledMarker LibChatMessage>=113
+## DependsOn: LibFBCommon>=1007 LibSavedVars>=60100 LibAddonMenu-2.0>=43
+## OptionalDependsOn: LykeionsFabledMarker LibChatMessage>=120 LibGroupBroadcast>=95
 
 # DISCLAIMER:
 #
@@ -35,6 +35,7 @@ misc/utility.lua
 ui/icons.lua
 ui/buffSelector.lua
 ui/ui.lua
+ui/duoTracker.lua
 
 settings/settings.lua
 

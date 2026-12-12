@@ -23,7 +23,6 @@ function AH.GetAbilities(achievementIdToFind)
         if (ZO_IsElementInNumericallyIndexedTable(info.ids, achievementIdToFind)) then
             if (not AH.IsRecorded(abilityId, abilities)) then
                 local name
-
                 if (AH.EXCEPTIONS[abilityId]) then
                     name = GetString(AH.EXCEPTIONS[abilityId])
                 else
@@ -41,8 +40,18 @@ function AH.GetAbilities(achievementIdToFind)
 end
 
 function AH.CheckAbilities(text, abilities)
+    local formattedText = AH.LC.Format(zo_strformat("<<1>>", text))
+
     for _, ability in ipairs(abilities) do
-        if (zo_strfind(text, ability.name, 1, true)) then
+        local formattedAbility = zo_strformat("<<1>>", ability.name)
+        if (formattedText == formattedAbility) then
+            return ability.id
+        end
+    end
+
+    for _, ability in ipairs(abilities) do
+        local formattedAbility = zo_strformat("<<1>>", ability.name)
+        if (formattedText:find(formattedAbility, 1, true)) then
             return ability.id
         end
     end
@@ -87,10 +96,10 @@ function AH.FindMissingAbilityIds(event, id)
         for criterionNumber = 1, numCriteria do
             local description, completed, required = GetAchievementCriterion(achievementId, criterionNumber)
 
-            if (completed ~= required) then
+            if (completed < required) then
                 local aid = AH.CheckAbilities(description, abilities)
 
-                if (not AH.IsRecorded(aid, AH.MissingAbilities, achievementId)) then
+                if (aid ~= 0 and not AH.IsRecorded(aid, AH.MissingAbilities, achievementId)) then
                     table.insert(AH.MissingAbilities, { id = aid, achievementId = achievementId })
                 end
             end

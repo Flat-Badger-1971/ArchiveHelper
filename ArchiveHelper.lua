@@ -1,12 +1,12 @@
-local AH = ArchiveHelper
+local AH = _G.ArchiveHelper
 
 local function Initialise()
     -- saved variables
     AH.Vars =
-        LibSavedVars
-        :NewAccountWide("ArchiveHelperSavedVars", "Account", AH.Defaults)
-        :AddCharacterSettingsToggle("ArchiveHelperSavedVars", "Characters")
-        :EnableDefaultsTrimming()
+        LibSavedVars:NewAccountWide("ArchiveHelperSavedVars", "Account", AH.Defaults):AddCharacterSettingsToggle(
+            "ArchiveHelperSavedVars",
+            "Characters"
+        ):EnableDefaultsTrimming()
 
     AH.RegisterSettings()
 
@@ -24,7 +24,7 @@ local function Initialise()
         AH.SELECTOR_OBJECT = string.format(selectorObject, "KEYBOARD")
     end
 
-    AH.LC.RegisterForDataSharing(AH.LC.ADDON_ID_ENUM.AH, AH.HandleDataShare)
+    AH.CheckDataShareLib()
     AH.SetupHooks()
     AH.FindMissingAbilityIds()
     AH.SetupEvents()
@@ -53,3 +53,13 @@ function AH.OnAddonLoaded(_, addonName)
 end
 
 EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_ADD_ON_LOADED, AH.OnAddonLoaded)
+
+EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_ADD_ON_LOADED, AH.OnAddonLoaded)
+
+if (not AH.GetProgressionTextPatched and ZO_EndlessDungeonManager and type(ZO_EndlessDungeonManager.GetProgressionText) == "function") then
+    AH.GetProgressionTextPatched = true
+    local origGetProgressionText = ZO_EndlessDungeonManager.GetProgressionText
+    function ZO_EndlessDungeonManager.GetProgressionText(stage, cycle, arc, useThickOutlineIcons)
+        return origGetProgressionText(stage or 0, cycle or 0, arc or 0, useThickOutlineIcons)
+    end
+end

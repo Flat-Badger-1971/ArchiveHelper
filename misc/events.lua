@@ -1,6 +1,8 @@
 local AH = ArchiveHelper
+local tomeName = GetString(ARCHIVEHELPER_TOMESHELL):lower()
 local lastStun = 0
 local lastMapId = 0
+local sourceIds = {}
 
 local function onSelectorHiding()
     if (AH.Notice) then
@@ -10,38 +12,56 @@ local function onSelectorHiding()
     if (AH.QuestReminder) then
         AH.Release("QuestReminder")
     end
-end
-
-local function onBuffSelected(_, unitTag, abilityId, _, name)
-    AH.Debug("Buff selected: " .. abilityId .. " " .. (name or "nil") .. " " .. (unitTag or "nil"))
-    local avatar = AH.LIA:IsAvatar(abilityId)
 
     zo_callLater(
         function()
-            local abilityInfo = AH.ABILITIES[abilityId]
-            local abilityType = abilityInfo.type or AH.TYPES.VERSE
-            local count
+            AH.ShowingBuffs = false
+            CALLBACK_MANAGER:FireCallbacks("ArchiveHelperBuffSelectorClosing")
+        end,
+        1500
+    )
+end
 
-            if (AreUnitsEqual(unitTag, "player")) then
+local function encode(abilityId, count)
+    return tonumber(string.format("%d%06d%d", AH.SHARE.ABILITY, abilityId, count))
+end
+
+local function onChoiceCommitted()
+    if (AH.SelectedBuff) then
+        local avatar = AH.IsAvatar(AH.SelectedBuff)
+
+        if (avatar) then
+            AH.Vars.AvatarVisionCount[avatar] = AH.Vars.AvatarVisionCount[avatar] + 1
+
+            if (AH.Vars.AvatarVisionCount[avatar] == 4) then
+                AH.Vars.AvatarVisionCount[avatar] = 0
+            end
+        end
+
+        local selected = AH.SelectedBuff
+
+        zo_callLater(
+            function()
+                local abilityInfo = AH.ABILITIES[selected]
+                local abilityType = abilityInfo.type or AH.TYPES.VERSE
+                local count
+
                 if (avatar) then
                     count = AH.Vars.AvatarVisionCount[avatar] or 0
-
-                    AH.Vars.AvatarVisionCount[avatar] = AH.Vars.AvatarVisionCount[avatar] + 1
-
-                    if (AH.Vars.AvatarVisionCount[avatar] == 4) then
-                        AH.Vars.AvatarVisionCount[avatar] = 0
-                    end
                 else
                     local counts = ENDLESS_DUNGEON_MANAGER:GetAbilityStackCountTable(abilityType)
-
-                    count = counts[abilityId] or 0
+                    count = counts[selected] or 0
                 end
-            end
 
-            AH.GroupChat(abilityId, count, name, unitTag)
-        end,
-        500
-    )
+                AH.GroupChat(encode(selected, count))
+                AH.ShareData(AH.SHARE.ABILITY, selected, nil, count)
+                CALLBACK_MANAGER:FireCallbacks("ArchiveHelperBuffSelectionCommitted")
+            end,
+            500
+        )
+
+        AH.SelectedBuff = nil
+    end
 end
 
 local function checkNotice()
@@ -49,7 +69,7 @@ local function checkNotice()
     local stageCounter, cycleCounter = ENDLESS_DUNGEON_MANAGER:GetProgression()
     local stageTarget, cycleTarget = 2, 5
 
-    if (AH.LIA:IsInUnknown()) then
+    if (AH.IsInUnknown()) then
         stageTarget = 3
     end
 
@@ -70,33 +90,85 @@ local function onShowing()
     AH.OnBuffSelectorShowing()
     AH.ShowingBuffs = true
     checkNotice()
+    CALLBACK_MANAGER:FireCallbacks("ArchiveHelperBuffSelectorShowing")
 end
 
-local function onItemDetected(_, itemInfo)
-    if (AH.LIA:IsInsideArchive() and AH.Vars.CheckQuestItems and AH.InCombat) then
-        AH.Debug("Item detected: " .. (itemInfo or "nil"))
-        AH.FoundQuestItem = (itemInfo == "QuestItem") and true or false
+local function onSelecting(_, buffControl)
+    AH.SelectedBuff = GetEndlessDungeonBuffSelectorBucketTypeChoice(buffControl.bucketType)
+end
+
+local function onCompassUpdate()
+    if (AH.InsideArchive and AH.Vars.CheckQuestItems and AH.InCombet) then
+        if (AH.FoundQuestItem == false) then
+            ---@diagnostic disable-next-line: undefined-field
+            local numPins = COMPASS.container:GetNumCenterOveredPins()
+
+            if (numPins > 0) then
+                for pin = 1, numPins do
+                    ---@diagnostic disable-next-line: undefined-field
+                    local pinType = COMPASS.container:GetCenterOveredPinType(pin)
+                    if (pinType == MAP_PIN_TYPE_QUEST_INTERACT) then
+                        AH.FoundQuestItem = true
+                    end
+                end
+            end
+        end
     end
 end
 
-local function onTomeshellDestroyed(_, _, _, left)
-    AH.Debug("Tomeshell destroyed, left: " .. (left or "nil"))
-    AH.PlayAlarm(AH.Sounds.Tomeshell)
+local tomesFound = 0
+local tomesTotal = 0
 
-    local message = ZO_CachedStrFormat(ARCHIVEHELPER_TOMESHELL_COUNT, left)
+local function tomeCheck(...)
+    local result = select(2, ...)
+    local sourceName, _, targetName = select(7, ...)
 
-    if (AH.TomeCount) then
-        AH.TomeCount:SetText(message)
+    if (result == ACTION_RESULT_DIED or result == ACTION_RESULT_DIED_XP) then
+        targetName = AH.LC.Format(targetName):lower()
+        sourceName = AH.LC.Format(sourceName):lower()
+
+        if (targetName:find(tomeName, 1, true) or sourceName:find(tomeName, 1, true)) then
+            tomesFound = tomesFound + 1
+            tomesTotal = tomesTotal + 1
+            AH.PlayAlarm(AH.Sounds.Tomeshell)
+
+            if (AH.TomeGroupType ~= ENDLESS_DUNGEON_GROUP_TYPE_SOLO) then
+                AH.ShareData(AH.SHARE.TOME, tomesFound, true)
+            end
+
+            local tomesLeft = AH.MaxTomes - tomesTotal
+
+            tomesLeft = (tomesLeft < 0) and 0 or tomesLeft
+
+            local message = ZO_CachedStrFormat(ARCHIVEHELPER_TOMESHELL_COUNT, tomesLeft)
+
+            if (AH.TomeCount) then
+                AH.TomeCount:SetText(message)
+            end
+            CALLBACK_MANAGER:FireCallbacks("ArchiveHelperTomeshellKilled")
+        end
+    end
+end
+
+local function getMaxTomes()
+    -- for the purposes of this check, players with companions count as solo
+    AH.TomeGroupType = AH.GetActualGroupType()
+    if (AH.TomeGroupType == _G.ENDLESS_DUNGEON_GROUP_TYPE_SOLO) then
+        return AH.Tomeshells.Solo
+    else
+        return AH.Tomeshells.Duo
     end
 end
 
 local function startTomeCheck()
-    AH.MaxTomes = AH.LIA:GetMaxTomes()
+    AH.MaxTomes = getMaxTomes()
 
     local message = ZO_CachedStrFormat(ARCHIVEHELPER_TOMESHELL_COUNT, AH.MaxTomes)
 
     AH.ShowTomeshellCount()
     AH.TomeCount:SetText(message)
+
+    EVENT_MANAGER:RegisterForEvent(AH.Name .. "_Tome", EVENT_COMBAT_EVENT, tomeCheck)
 end
 
 local function stopTomeCheck()
@@ -104,44 +176,39 @@ local function stopTomeCheck()
         AH.TomeCount:SetHidden(true)
         AH.Release("TomeCount")
     end
+
+    EVENT_MANAGER:UnregisterForEvent(AH.Name .. "_Tome", EVENT_COMBAT_EVENT)
 end
 
-local function auditorCheck()
-    if (not IsInstanceEndlessDungeon() or AH.InCombat) then
-        return
-    end
-
-    --- @diagnostic disable-next-line undefined-global
-    local actor = GAMEPLAY_ACTOR_CATEGORY_PLAYER
-
-    zo_callLater(function()
-        if (AH.LIA:IsInsideArchive()) then
-            if (AH.Vars.Auditor and IsCollectibleUsable(AH.AUDITOR, actor) and not AH.LIA:IsInUnknown()) then
-                if (not AH.LIA:IsAuditorActive()) then
-                    local cooldown = GetCollectibleCooldownAndDuration(AH.AUDITOR)
-                    if (cooldown == 0) then
-                        UseCollectible(AH.AUDITOR, actor)
-                    end
-                end
-            end
-        end
-    end, 300)
+local function checkSharing()
+    AH.ShareData(AH.SHARE.SHARING, 1)
 end
 
 local function zoneCheck()
     local mapId = GetCurrentMapId()
 
-    if (mapId == AH.LIA.MAPS.TREACHEROUS_CROSSING.id) then
+    if (mapId == AH.MAPS.ECHOING_DEN.id) then
+        checkSharing()
+        AH.IsInEchoingDen = true
+        AH.DenStarted = true
+        AH.ShowTimer()
+    elseif (mapId == AH.MAPS.TREACHEROUS_CROSSING.id) then
+        checkSharing()
+        AH.IsInCrossing = true
+
         if (AH.Vars.ShowHelper) then
             AH.ShowCrossingHelper()
         end
-    elseif (mapId == AH.LIA.MAPS.THEATRE_OF_WAR.id) then
+    elseif (mapId == AH.MAPS.THEATRE_OF_WAR.id) then
         AH.IsInTheatre = true
 
         if (AH.Vars.Theatre) then
             AH.SetTheatreWarning(true)
         end
     else
+        AH.IsInEchoingDen = false
+        AH.DenStarted = false
+        AH.IsInCrossing = false
         AH.IsInTheatre = false
 
         if (AH.Timer) then
@@ -151,8 +218,6 @@ local function zoneCheck()
         if (AH.CrossingHelperFrame) then
             AH.HideCrossingHelper()
         end
-
-        auditorCheck()
     end
 end
 
@@ -162,9 +227,11 @@ local function onPlayerActivated()
     if (lastMapId ~= mapId) then
         lastMapId = mapId
 
-        zoneCheck()
+        if (AH.Vars.ShowTimer or AH.Vars.ShowHelper) then
+            zoneCheck()
+        end
 
-        if (AH.Vars.CountTomes and mapId == AH.LIA.MAPS.FILERS_WING.id) then
+        if (AH.Vars.CountTomes and mapId == AH.MAPS.FILERS_WING.id) then
             AH.IsInFilersWing = true
         else
             AH.IsInFilersWing = false
@@ -175,72 +242,101 @@ local function onPlayerActivated()
         end
     end
 
-    AH.CurrentGroupType = AH.LIA:GetEffectiveGroupType()
+    AH.GetActualGroupType()
 end
 
-local function onUnknownPortalStateChanged(_, mapId, _, state)
-    AH.Debug("Unknown portal state changed: " .. mapId .. " " .. state)
-    -- update AH state
-    onPlayerActivated()
-
-    -- check the auditor status
-    if (state == AH.LIA.UNKNOWN_PORTAL_STATE_EXITED) then
-        auditorCheck()
+local function auditorCheck()
+    if (not IsInstanceEndlessDungeon()) then
+        return
     end
 
-    -- Echoing Den
-    if (mapId == AH.LIA.MAPS.ECHOING_DEN.id) then
-        AH.Debug("Echoing Den")
-        if (state == AH.LIA.UNKNOWN_PORTAL_STATE_STARTED) then
-            AH.Debug("Started")
+    if (AH.Vars.Auditor and IsCollectibleUsable(AH.AUDITOR, GAMEPLAY_ACTOR_CATEGORY_PLAYER) and (not IsUnitInCombat("player")) and not AH.IsInUnknown()) then
+        if (not AH.IsAuditorActive()) then
+            local cooldown = GetCollectibleCooldownAndDuration(AH.AUDITOR)
+
+            if (cooldown == 0) then
+                UseCollectible(AH.AUDITOR, GAMEPLAY_ACTOR_CATEGORY_PLAYER)
+            end
+        end
+    end
+end
+
+local function checkMessage(messageParams)
+    if (not IsInstanceEndlessDungeon()) then
+        return
+    end
+
+    if (not AH.DenStarted) then
+        onPlayerActivated()
+    end
+
+    -- Herd the Ghost Lights
+    if (AH.IsInEchoingDen) then
+        local message = AH.LC.Format(messageParams:GetMainText()):lower()
+        local secondaryMessage = AH.LC.Format(messageParams:GetSecondaryText() or ""):lower()
+        local start = AH.LC.Format(ARCHIVEHELPER_HERD):lower()
+        local fail = AH.LC.Format(ARCHIVEHELPER_HERD_FAIL):lower()
+        local success = AH.LC.Format(ARCHIVEHELPER_HERD_SUCCESS):lower()
+
+        if (message:find(start, 1, true)) then
             AH.DenDone = false
             AH.StartTimer()
-        elseif (state == AH.LIA.UNKNOWN_PORTAL_STATE_FAILED or state == AH.LIA.UNKNOWN_PORTAL_STATE_SUCCESS) then
-            AH.Debug("Ended")
+        elseif
+            (message:find(fail, 1, true) or message:find(success, 1, true) or secondaryMessage:find(fail, 1, true) or
+                secondaryMessage:find(success, 1, true))
+        then
             AH.StopTimer()
             AH.DenDone = true
         end
     end
 
     -- Treacherous Crossing
-    if (mapId == AH.LIA.MAPS.TREACHEROUS_CROSSING.id) then
-        AH.Debug("Treacherous Crossing")
-        AH.SetDisableCombos()
-        if (state == AH.LIA.UNKNOWN_PORTAL_STATE_ENTERED) then
-            AH.Debug("Started")
-            AH.ShowCrossingHelper()
-        elseif (state == AH.LIA.UNKNOWN_PORTAL_STATE_FAILED or state == AH.LIA.UNKNOWN_PORTAL_STATE_SUCCESS) then
-            AH.Debug("Ended")
+    if (AH.IsInCrossing) then
+        local message = AH.LC.Format(messageParams:GetMainText()):lower()
+        local secondaryMessage = AH.LC.Format(messageParams:GetSecondaryText() or ""):lower()
+        local fail = AH.LC.Format(ARCHIVEHELPER_CROSSING_FAIL):lower()
+        local success = AH.LC.Format(ARCHIVEHELPER_CROSSING_SUCCESS):lower()
+
+        if
+            (message:find(fail, 1, true) or message:find(success, 1, true) or secondaryMessage:find(fail, 1, true) or
+                secondaryMessage:find(success, 1, true))
+        then
             AH.HideCrossingHelper()
         end
     end
 
-    -- Filer's Wing
-    if (mapId == AH.LIA.MAPS.FILERS_WING.id) then
-        AH.Debug("Filer's Wing")
-        if (state == AH.LIA.UNKNOWN_PORTAL_STATE_STARTED) then
-            AH.Debug("Started")
-            startTomeCheck()
-        elseif (state == AH.LIA.UNKNOWN_PORTAL_STATE_FAILED or state == AH.LIA.UNKNOWN_PORTAL_STATE_SUCCESS) then
-            AH.Debug("Ended")
-            stopTomeCheck()
-        end
+    -- check for loyal auditor
+    auditorCheck()
+end
+
+local function onMessage(_, messageParams)
+    if (not messageParams) then
+        return
     end
+
+    if (AH.Vars.ShowTimer) then
+        checkMessage(messageParams)
+    end
+
+    return false
 end
 
 local function resetValues()
+    ZO_ClearNumericallyIndexedTable(AH.bosses)
+    ZO_ClearNumericallyIndexedTable(sourceIds)
+    AH.FoundQuestItem = false
+    AH.InsideArchive = IsInstanceEndlessDungeon() and (GetCurrentMapId() ~= AH.ArchiveIndex)
     ZO_ClearNumericallyIndexedTable(AH.Shards)
+    tomesFound = 0
+    tomesTotal = 0
 
     for _, info in pairs(AH.MARKERS) do
         info.manual = false
     end
 
-    if (AH.LIA:IsInsideArchive()) then
+    if (AH.InsideArchive) then
         AH.SetTerrainWarnings(AH.Vars.TerrainWarnings)
     end
-
-    AH.FoundQuestItem = false
-    auditorCheck()
 end
 
 -- minimise false zone change detections
@@ -280,7 +376,7 @@ local function onDungeonInitialised()
     AH.Vars.AvatarVisionCount = { ICE = 0, WOLF = 0, IRON = 0, UNDEAD = 0 }
 
     if (visionCount) then
-        for avatar, data in pairs(AH.LIA.AVATAR) do
+        for avatar, data in pairs(AH.AVATAR) do
             for _, abilityId in ipairs(data.abilityIds) do
                 if (abilityId ~= data.transform) then
                     local count = visionCount[abilityId] or 0
@@ -293,11 +389,45 @@ local function onDungeonInitialised()
 end
 
 local function onQuestCounterChanged(_, journalIndex)
-    AH.Debug("Quest counter changed: " .. (journalIndex or "nil"))
-    local indexes = AH.LIA:GetArchiveQuestIndices(true)
+    local indexes = AH.GetArchiveQuestIndexes(true)
 
     if (ZO_IsElementInNumericallyIndexedTable(indexes, journalIndex)) then
         AH.FoundQuestItem = false
+    end
+end
+
+local function onHotBarChange(_, changed, shouldUpdate, category)
+    if (AH.IsInFilersWing) then
+        if ((category == HOTBAR_CATEGORY_TEMPORARY) and shouldUpdate and changed) then
+            checkSharing()
+            startTomeCheck()
+        end
+
+        if ((category == HOTBAR_CATEGORY_PRIMARY) and changed and not shouldUpdate) then
+            stopTomeCheck()
+        end
+    end
+end
+
+local player = GetUnitName("player")
+
+local function getOtherPlayer()
+    local groupSize = GetGroupSize()
+
+    if (groupSize == 0) then
+        return
+    end
+
+    for unit = 1, groupSize do
+        local unitTag = string.format("group%d", unit)
+
+        if (IsUnitOnline(unitTag)) then
+            local name = GetUnitName(unitTag)
+
+            if (name ~= player) then
+                return name, unitTag
+            end
+        end
     end
 end
 
@@ -334,11 +464,30 @@ local function onLeaderUpdate()
     end
 end
 
-local function onMysteryVerseUsed(_, unitTag, abilityId)
-    AH.Debug("Mystery Verse used: " .. abilityId .. " " .. (unitTag or "nil"))
+local function onSingleSlotUpdate(_, _, previousSlotData)
+    if (previousSlotData) then
+        local icon = previousSlotData.iconFile
+
+        for _, iconname in pairs(AH.MYSTERY) do
+            if (icon:find(iconname)) then
+                AH.MysteryVerse = true
+                return
+            end
+        end
+
+        AH.MysteryVerse = false
+    end
+end
+
+local function onBuffStackCountChanged(_, abilityId)
     zo_callLater(
         function()
-            AH.GroupChat(abilityId, 999, nil, unitTag)
+            if (AH.MysteryVerse) then
+                AH.GroupChat(encode(abilityId, 999))
+                AH.ShareData(AH.SHARE.ABILITY, abilityId, nil, 999)
+                CALLBACK_MANAGER:FireCallbacks("ArchiveHelperMysteryVerse")
+                AH.MysteryVerse = false
+            end
         end,
         1000
     )
@@ -367,7 +516,6 @@ end
 
 local arcane, seeking
 
--- TODO: Finish this
 -- Theatre of War
 -- interrupt - SI_BINDING_NAME_SPECIAL_MOVE_INTERRUPT
 -- local function theatreWarnings(...)
@@ -382,7 +530,7 @@ local arcane, seeking
 --         -- Aramril's sustained attack
 --         d("Aramril!: " .. abilityId)
 --     elseif (powerType == POWERTYPE_HEALTH and GetUnitName("boss1") == source) then
---         local health = GetUnitPower("boss1", POWERTYPE_HEALTH)
+--         local health = GetUnitHealth("boss1")
 
 --         d("boss health: " .. health)
 
@@ -419,7 +567,11 @@ local function terrainWarnings(...)
     local targetName = ZO_CachedStrFormat(SI_UNIT_NAME, select(9, ...))
     local abilityId = select(17, ...)
 
-    if (AH.LIA:IsInsideArchive() and (not AH.Triggered)) then
+    if (not AH.InsideArchive) then
+        AH.InsideArchive = IsInstanceEndlessDungeon() and (GetCurrentMapId() ~= AH.ArchiveIndex)
+    end
+
+    if (AH.InsideArchive and (not AH.Triggered)) then
         if (targetName == playerName) then
             if (terrainList[abilityId]) then
                 AH.Detected = GetAbilityName(abilityId, "player")
@@ -442,36 +594,13 @@ local function terrainWarnings(...)
     end
 end
 
-local function onMarauderSpawned(_, name)
-    AH.Debug("Marauder spawned: " .. (name or "nil"))
-    local check = AH.Vars.MarauderPlay or AH.Vars.MarauderCheck
-
-    if (not check) then
-        return
-    end
-
-    if (not IsInstanceEndlessDungeon() or ((name or "") == "")) then
-        return
-    end
-
-    if (AH.Vars.MarauderPlay) then
-        AH.PlayAlarm(AH.Sounds.Marauder)
-    end
-
-    AH.MARAUDER = name
-end
-
 function AH.SetTerrainWarnings(enable)
     if (enable) then
-        if (not AH.LIA:IsInsideArchive()) then
-            return
-        end
-
         EVENT_MANAGER:RegisterForEvent(
             AH.Name .. "terrain",
             EVENT_COMBAT_EVENT,
             function(...)
-                if (AH.LIA:IsInsideArchive()) then
+                if (AH.InsideArchive) then
                     terrainWarnings(...)
                 end
             end
@@ -491,63 +620,161 @@ function AH.SetTerrainWarnings(enable)
     end
 end
 
-function AH.ShareData(shareType, value)
-    AH.LC.Share(AH.LC.ADDON_ID_ENUM.AH, shareType, value)
-    AH.Debug("Shared: " .. shareType .. " " .. value)
-end
-
-function AH.HandleDataShare(unitTag, data)
-    if (AreUnitsEqual(unitTag, "player")) then
+function AH.ShareData(shareType, value, instant, stackCount)
+    if ((not AH.Share) and (not AH.DEBUG)) then
         return
     end
 
-    if (data.id == AH.LC.ADDON_ID_ENUM.AH) then
-        if (data.class == AH.SHARE.MARK) then
-            if (data.ndata and (data.ndata > 0) and (data.ndata < 8)) then
-                AH.MARKERS[data.ndata].used = true
-                AH.MARKERS[data.ndata].manual = true
-                AH.Debug("Received mark data: " .. data.ndata)
-            end
-        elseif (data.class == AH.SHARE.UNMARK) then
-            if (data.ndata and (data.ndata > 0) and (data.ndata < 8)) then
-                AH.MARKERS[data.ndata].manual = false
-                AH.Debug("Received unmark data: " .. data.ndata)
-            end
-        elseif (data.class == AH.SHARE.GW) then
-            if (data.ndata and (data.ndata > 0) and (not AH.FOUND_GW)) then
-                if (AH.Vars.GwPlay) then
-                    AH.PlayAlarm(AH.Sounds.Gw)
-                end
-                AH.FOUND_GW = true
-                AH.Debug("Received Gw detection")
-            end
-        elseif (data.id == AH.SHARE.CROSSING) then
-            onCrossingChange(data.sdata)
-            AH.Debug("Received crossing data: " .. data.sdata)
+    local encoded
+
+    if (stackCount) then
+        encoded = encode(value, stackCount)
+    else
+        encoded = string.format("%s%s", shareType, value)
+    end
+
+    encoded = tonumber(encoded)
+
+    if (AH.Share) then
+        if (instant) then
+            AH.Share:SendData(encoded)
+        else
+            AH.Share:QueueData(encoded)
         end
+    end
+
+    AH.Debug("Shared: " .. encoded)
+end
+
+function AH.HandleDataShare(unitTag, info)
+    AH.Debug(d("|cff9900[AH Recv]|r unit=" .. tostring(unitTag) .. " info=" .. tostring(info)))
+
+    local shareType = tonumber(tostring(info):sub(1, 1))
+    local shareData = tonumber(tostring(info):sub(2))
+
+    if (not AH.TomeCount) then
+        AH.ShowTomeshellCount()
+    end
+
+    if (not AH.MaxTomes) then
+        AH.MaxTomes = getMaxTomes()
+    end
+
+    if (shareType == AH.SHARE.TOME) then
+        tomesTotal = (tomesFound or 0) + (shareData or 0)
+
+        local tomesLeft = AH.MaxTomes - tomesTotal
+
+        tomesLeft = (tomesLeft < 0) and 0 or tomesLeft
+
+        local message = ZO_CachedStrFormat(_G.ARCHIVEHELPER_TOMESHELL_COUNT, tomesLeft)
+
+        if (AH.TomeCount) then
+            AH.TomeCount:SetText(message)
+            AH.PlayAlarm(AH.Sounds.Tomeshell)
+            AH.Debug("Received tome data: " .. shareData)
+        end
+    elseif (shareType == AH.SHARE.MARK) then
+        if (shareData and (shareData > 0) and (shareData < 8)) then
+            AH.MARKERS[shareData].used = true
+            AH.MARKERS[shareData].manual = true
+            AH.Debug("Received mark data: " .. shareData)
+        end
+    elseif (shareType == AH.SHARE.UNMARK) then
+        if (shareData and (shareData > 0) and (shareData < 8)) then
+            AH.MARKERS[shareData].manual = false
+            AH.Debug("Received unmark data: " .. shareData)
+        end
+    elseif (shareType == AH.SHARE.GW) then
+        if (shareData and (shareData > 0) and (not AH.FOUND_GW)) then
+            if (AH.Vars.GwPlay) then
+                AH.PlayAlarm(AH.Sounds.Gw)
+            end
+            AH.FOUND_GW = true
+            AH.Debug("Received Gw detection")
+        end
+    elseif (shareType == AH.SHARE.ABILITY) then
+        if (shareData) then
+            local data = tostring(info)
+
+            if (data:len() > 7) then
+                local name = unitTag and GetUnitName(unitTag) or ""
+                if (name == "") then
+                    ---@diagnostic disable-next-line: cast-local-type
+                    name, unitTag = getOtherPlayer()
+                end
+
+                AH.GroupChat(data, name, unitTag)
+            end
+
+            AH.Debug("Received ability data: " .. shareData)
+        end
+    elseif (shareType == AH.SHARE.CROSSING) then
+        onCrossingChange(tostring(info):sub(2))
+        AH.Debug("Received crossing data: " .. tostring(info):sub(2))
+    elseif (shareType == AH.SHARE.SHARING) then
+        AH.AH_SHARING = true
+        AH.Debug("Received sharing notification")
+    elseif (shareType == AH.SHARE.TRACKER_SYNC) then
+        if (shareData) then
+            local rawStr = tostring(info)
+            local abilityId = tonumber(rawStr:sub(2, 7))
+            local count = tonumber(rawStr:sub(8))
+
+            if (abilityId == 0) then
+                if (AH.ClearPartnerDuoTracker) then
+                    AH.ClearPartnerDuoTracker()
+                end
+                AH.Debug("Cleared duo tracker partner data")
+                return
+            elseif (abilityId == 1) then
+                if (AH.ClearPartnerVerses) then
+                    AH.ClearPartnerVerses()
+                end
+                AH.Debug("Cleared duo tracker partner verses")
+                return
+            end
+
+            local name = unitTag and GetUnitName(unitTag) or nil
+            if (not name or name == "") then
+                ---@diagnostic disable-next-line: cast-local-type
+                name, unitTag = getOtherPlayer()
+            end
+
+            if (AH.SyncDuoSelection) then
+                AH.SyncDuoSelection(abilityId, count, name, unitTag)
+            end
+
+            AH.Debug("Synced duo tracker ability: " .. tostring(abilityId))
+        end
+    elseif (shareType == AH.SHARE.TRACKER_REQUEST) then
+        if (AH.BroadcastDuoTrackerState) then
+            AH.BroadcastDuoTrackerState()
+        end
+        AH.Debug("Received duo tracker sync request")
     end
 end
 
 function AH.SetupHooks()
     SecurePostHook(_G[AH.SELECTOR], "OnHiding", onSelectorHiding)
+    SecurePostHook(_G[AH.SELECTOR], "CommitChoice", onChoiceCommitted)
     SecurePostHook(_G[AH.SELECTOR], "OnShowing", onShowing)
+    SecurePostHook(_G[AH.SELECTOR], "SelectBuff", onSelecting)
+    SecurePostHook(COMPASS, "OnUpdate", onCompassUpdate)
+    SecurePostHook(CENTER_SCREEN_ANNOUNCE, "AddMessageWithParams", onMessage)
+    ZO_PreHook(BOSS_BAR, "AddBoss", AH.OnNewBoss)
 end
 
 function AH.SetupEvents()
-    AH.LIA:RegisterForEvent(AH.LIA.EVENT_BUFF_SELECTED, onBuffSelected)
-    AH.LIA:RegisterForEvent(AH.LIA.EVENT_ITEM_DETECTED, onItemDetected)
-    AH.LIA:RegisterForEvent(AH.LIA.EVENT_MARAUDER_SPAWNED, onMarauderSpawned)
-    AH.LIA:RegisterForEvent(AH.LIA.EVENT_MYSTERY_VERSE_USED, onMysteryVerseUsed)
-    AH.LIA:RegisterForEvent(AH.LIA.EVENT_TOMESHELL_DESTROYED, onTomeshellDestroyed)
-    AH.LIA:RegisterForEvent(AH.LIA.EVENT_UNKNOWN_PORTAL_STATE_CHANGED, onUnknownPortalStateChanged)
-
     EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_ACHIEVEMENT_UPDATED, AH.FindMissingAbilityIds)
-    EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_ENDLESS_DUNGEON_INITIALIZED, onDungeonInitialised)
-    EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_LEADER_UPDATE, onLeaderUpdate)
+    EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_ACHIEVEMENT_AWARDED, AH.FindMissingAbilityIds)
     EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_PLAYER_ACTIVATED, onPlayerActivated)
-    EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_PLAYER_REINCARNATED, onReincarnated)
-    EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_PLAYER_STUNNED_STATE_CHANGED, onStunned)
+    EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_ENDLESS_DUNGEON_INITIALIZED, onDungeonInitialised)
     EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_QUEST_CONDITION_COUNTER_CHANGED, onQuestCounterChanged)
+    EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_PLAYER_STUNNED_STATE_CHANGED, onStunned)
+    EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED, onHotBarChange)
+    EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_LEADER_UPDATE, onLeaderUpdate)
+    EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_PLAYER_REINCARNATED, onReincarnated)
     EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_RESURRECT_RESULT, onResurrected)
 
     if (AH.Vars.FabledCheck and AH.CompatibilityCheck()) then
@@ -562,4 +789,7 @@ function AH.SetupEvents()
     if (AH.Vars.TerrainWarnings) then
         AH.SetTerrainWarnings(true)
     end
+
+    SHARED_INVENTORY:RegisterCallback("SingleSlotInventoryUpdate", onSingleSlotUpdate)
+    ENDLESS_DUNGEON_MANAGER:RegisterCallback("BuffStackCountChanged", onBuffStackCountChanged)
 end
