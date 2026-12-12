@@ -214,7 +214,7 @@ function AH.UnmarkCurrentTarget()
 end
 
 function AH.CombatCheck(_, incombat)
-    if (not AH.InsideArchive()) then
+    if (not AH.InsideArchive) then
         return
     end
 
