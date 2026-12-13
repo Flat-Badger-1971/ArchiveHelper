@@ -1,5 +1,4 @@
 -- Russian localisation by Xeloses (@Savaoth [EU])
--- luacheck: push ignore 631
 local L = function(k, v)
     ZO_CreateStringId("ARCHIVEHELPER_" .. k, v)
 end
@@ -48,6 +47,13 @@ L("CROSSING_PATHS", "Возможные пути") -- Possible Paths
 L("CROSSING_NO_SOLUTIONS", "Пути не найдены") -- No Paths Found
 L("CROSSING_SUCCESS", "решили головоломку") -- you Solved the Corridor Puzzle / Вы решили головоломку в коридоре
 L("CROSSING_FAIL", "заклинил") -- Locked (the Levers are Locked. No-one can cross)
+L("DUO_CLEAR", "Clear Tracked Picks")
+L("DUO_NAME", "Duo Verse & Vision Tracker")
+L("DUO_PREVIEW", "Preview / Unlock Tracker Window")
+L("DUO_PREVIEW_TOOLTIP", "Temporarily shows the tracker window outside the Infinite Archive so you can drag and resize it.")
+L("DUO_RESET", "Reset Tracker Position & Size")
+L("DUO_SHOW", "Show Duo Tracker Window")
+L("DUO_SHOW_TOOLTIP", "Displays a movable, resizable overlay showing verses and visions selected by you and your duo partner inside the Infinite Archive.")
 L("HERD", "соберите призрачные огни") -- Herd the Ghost Lights
 L("HERD_SUCCESS", "удалось вернуть") -- you Successfully Returned the Ghostlights / Вам удалось вернуть призрачные огни
 L("HERD_FAIL", "достаточно") -- you Did Not Herd Enough Ghostlights / Вам не удалось собрать достаточно призрачных огней
@@ -83,8 +89,8 @@ L("SHOW_ECHO", "Показывать таймер в Гулком логове")
 L("SHOW_COUNT", "Показывать кол-во книжных оболочек в Крыле Архивиста") -- Show Tomeshell count in the Filer's Wing
 L(
     "SHOW_COUNT_TOOLTIP",
-    "Для корректной работы в режиме группы из 2х игроков оба игрока должны установить Archive Helper и LibDataShare."
-) -- For Duo mode to work correctly, the other player must have this addon installed. Both players must also have LibDataShare installed.
+    "Для корректной работы в режиме группы из 2х игроков оба игрока должны установить Archive Helper и libGroupBroadcast."
+) -- For Duo mode to work correctly, the other player must have this addon installed. Both players must also have libGroupBroadcast installed.
 L("SHOW_CROSSING_HELPER", "Включить помошника на Коварном перекрёстке") -- Show Treacherous Crossing helper
 L("SHOW_TERRAIN_WARNING", "Показывать предупреждения")
 L("SHOW_TERRAIN_WARNING_TOOLTIP", "Показывать предупреждения о повреждении рельефа")
@@ -110,7 +116,7 @@ L("WARNING", "Прим.: выпадающие списки могут не об�
 
 L("REQUIRES", "Требуется LibChatMessage.") -- Requires LibChatMessage
 L("OPTIONAL_LIBS_CHAT", "Для отправки сообщений в чат требуется библиотека LibChatMessage.") -- Archive Helper works best with LibChatMessage installed
-L("OPTIONAL_LIBS_SHARE", "Установите LibDataShare для эффективной работы в группе.") -- For Duo mode to work effectively, please install LibDataShare.
+L("OPTIONAL_LIBS_SHARE", "Установите libGroupBroadcast для эффективной работы в группе.") -- For Duo mode to work effectively, please install libGroupBroadcast.
 
 -- Slash command arguments
 L("CROSSING_SLASH", "helper")
