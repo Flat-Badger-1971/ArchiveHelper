@@ -42,7 +42,7 @@ function AH.EventNotifier(id)
             then
                 local announce = true
 
-                if (ZO_IsElementInNumericallyIndexedTable(AH.ACHIEVEMENTS.LIMIT, id)) then
+                if (ZO_IsElementInNumericallyIndexedTable(AH.ACHIEVEMENTS.IDS, id)) then
                     local _, completed, required = GetAchievementCriterion(id, 1)
                     local remaining = required - completed
 
