@@ -192,7 +192,6 @@ local function zoneCheck()
         checkSharing()
         AH.IsInEchoingDen = true
         AH.DenStarted = true
-        AH.ShowTimer()
     elseif (mapId == AH.MAPS.TREACHEROUS_CROSSING.id) then
         checkSharing()
         AH.IsInCrossing = true
