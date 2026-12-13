@@ -442,8 +442,35 @@ function AH.CrossingUpdate(box, value, doNotShare)
     end
 end
 
+local function getEffectiveGroupType()
+    if (IsInstanceEndlessDungeon()) then
+        local groupType = GetEndlessDungeonGroupType()
+        local groupSize = GetGroupSize()
+
+        if (groupSize == 0 or groupType == ENDLESS_DUNGEON_GROUP_TYPE_SOLO) then
+            groupType = ENDLESS_DUNGEON_GROUP_TYPE_SOLO
+        else
+            local size = 0
+
+            for unit = 1, groupSize do
+                if (IsUnitOnline(string.format("group%d", unit))) then
+                    size = size + 1
+                end
+            end
+
+            if (size == 1) then
+                groupType = ENDLESS_DUNGEON_GROUP_TYPE_SOLO
+            end
+        end
+
+        return groupType
+    end
+
+    return nil
+end
+
 function AH.SetDisableCombos()
-    local groupType = AH.LIA:GetEffectiveGroupType()
+    local groupType = getEffectiveGroupType()
 
     if ((groupType == ENDLESS_DUNGEON_GROUP_TYPE_SOLO) and not AH.DEBUG) then
         AH.AH_SHARING = false
