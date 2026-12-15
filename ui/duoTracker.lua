@@ -3,16 +3,12 @@ local AH = ArchiveHelper
 local trackerWindow
 local progressLabel
 local playerHeader, partnerHeader
-local playerBody, partnerBody
 local previewActive = false
-local lastArc, lastCycle, lastStage
 local syncGeneration = 0
 local createTrackerWindow
 local refreshWindow
 local resolveBuffType
 local upsertAbility
-local updateLayoutDimensions
-
 
 local function getTrackerData()
     if (not AH.Vars) then
@@ -85,35 +81,6 @@ function AH.UpdateDuoTrackerVisibility()
     end
 end
 
-local verseNameLookup
-local visionNameLookup
-
-local function buildAbilityNameLookups()
-    if (verseNameLookup and visionNameLookup) then
-        return
-    end
-
-    verseNameLookup = {}
-    visionNameLookup = {}
-
-    if (not AH.ABILITIES) then
-        return
-    end
-
-    for id, info in pairs(AH.ABILITIES) do
-        local rawName = GetAbilityName(id, "player")
-        if (rawName and rawName ~= "") then
-            local cleanName = zo_strlower(AH.LC.Format(rawName))
-            local abilityType = info.type or AH.TYPES.VERSE
-            if (abilityType == AH.TYPES.VERSE) then
-                verseNameLookup[cleanName] = id
-            else
-                visionNameLookup[cleanName] = id
-            end
-        end
-    end
-end
-
 local function getPlayerActiveBuffsByType(buffType, unitTag)
     local results = {}
     if (not IsInstanceEndlessDungeon() or not ENDLESS_DUNGEON_MANAGER) then
@@ -150,8 +117,7 @@ local function getOrCreateRow(rowList, index, headerControl, isLeftColumn)
         row = WINDOW_MANAGER:CreateControl("", trackerWindow, CT_LABEL)
         row:SetFont("ZoFontGameSmall")
         row:SetColor(0.95, 0.95, 0.95, 1)
-        row:SetMaxLineCount(1)
-        row:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+        row:SetMaxLineCount(0)
         row:SetMouseEnabled(true)
 
         row:SetHandler("OnMouseEnter", function(self)
@@ -171,13 +137,17 @@ local function getOrCreateRow(rowList, index, headerControl, isLeftColumn)
         rowList[index] = row
     end
 
+    local colWidth = headerControl:GetWidth()
+    if (colWidth and colWidth > 0) then
+        row:SetWidth(colWidth)
+    end
+    row:SetHeight(0)
+
     row:ClearAnchors()
     if (index == 1) then
         row:SetAnchor(TOPLEFT, headerControl, BOTTOMLEFT, 0, 6)
-        row:SetAnchor(TOPRIGHT, headerControl, BOTTOMRIGHT, 0, 6)
     else
         row:SetAnchor(TOPLEFT, rowList[index - 1], BOTTOMLEFT, 0, 2)
-        row:SetAnchor(TOPRIGHT, rowList[index - 1], BOTTOMRIGHT, 0, 2)
     end
 
     return row
@@ -200,26 +170,6 @@ end
 local HEADER_HEIGHT = 78 -- top offset down to the first row
 local ROW_STEP = 20      -- row height + 2px spacing
 local BOTTOM_PADDING = 8
-
-local function getActiveVerses(verses)
-    if (not verses or #verses == 0) then
-        return {}
-    end
-
-    -- If entries have an active flag, filter to active only
-    local active = {}
-    for _, v in ipairs(verses) do
-        if (v.active == true or v.isActive == true) then
-            table.insert(active, v)
-        end
-    end
-    if (#active > 0) then
-        return active
-    end
-
-    -- Otherwise only the most recent Verse is active
-    return { verses[#verses] }
-end
 
 local function buildColumnEntries(entry)
     local lines = {}
@@ -333,6 +283,13 @@ function refreshWindow()
             stage, cycle, arc = ENDLESS_DUNGEON_MANAGER:GetProgression()
         end
 
+        local attemptsRemaining
+        if (type(GetEndlessDungeonAttemptsRemaining) == "function") then
+            attemptsRemaining = GetEndlessDungeonAttemptsRemaining()
+        elseif (type(ENDLESS_DUNGEON_MANAGER.GetAttemptsRemaining) == "function") then
+            attemptsRemaining = ENDLESS_DUNGEON_MANAGER:GetAttemptsRemaining()
+        end
+
         local liveVerses = getPlayerActiveBuffsByType(ENDLESS_DUNGEON_BUFF_TYPE_VERSE, "player")
         local liveVisions = getPlayerActiveBuffsByType(ENDLESS_DUNGEON_BUFF_TYPE_VISION, "player")
 
@@ -345,22 +302,20 @@ function refreshWindow()
                 or (#(trackerData.partner.verses or {}) > 0)
 
             if (hadStoredData) then
-                lastArc, lastCycle, lastStage = 1, 1, 1
                 trackerData.player = { name = pName, verses = {}, visions = {} }
                 trackerData.partner = { name = oName, verses = {}, visions = {} }
                 if (AH.BroadcastDuoTrackerState) then
                     AH.BroadcastDuoTrackerState()
                 end
             end
+        elseif (attemptsRemaining == 0) then
+            -- Run ended (all Threads of Fate lost): clear verses immediately while keeping visions until reset
+            trackerData.player.verses = {}
+            trackerData.partner.verses = {}
+            trackerData.player.visions = liveVisions
         else
             trackerData.player.verses = liveVerses
-            if (#liveVisions > 0) then
-                trackerData.player.visions = liveVisions
-            end
-        end
-
-        if (arc and cycle and stage) then
-            lastArc, lastCycle, lastStage = arc, cycle, stage
+            trackerData.player.visions = liveVisions
         end
     else
         -- Outside the Archive: Verses expire when leaving, so clear stale Verses in Preview mode
@@ -408,9 +363,7 @@ function refreshWindow()
     local neededWidth = (desiredColWidth * 2) + 30
     local minWidth = (AH.Vars and AH.Vars.DuoTrackerPosition and AH.Vars.DuoTrackerPosition.width) or 380
     trackerWindow:SetWidth(math.max(minWidth, neededWidth))
-    if (updateLayoutDimensions) then
-        updateLayoutDimensions()
-    end
+    updateLayoutDimensions()
 
     local playerHeight = getColumnContentHeight(playerRows, #playerEntries)
     local partnerHeight = getColumnContentHeight(partnerRows, #partnerEntries)
@@ -419,51 +372,6 @@ function refreshWindow()
     local minHeight = 150
     local neededHeight = HEADER_HEIGHT + contentHeight + BOTTOM_PADDING
     trackerWindow:SetHeight(math.max(minHeight, neededHeight))
-end
-
-local playerRows = {}
-local partnerRows = {}
-
-local function getOrCreateRow(rowList, index, headerControl, isLeftColumn)
-    local row = rowList[index]
-    if (not row) then
-        row = WINDOW_MANAGER:CreateControl("", trackerWindow, CT_LABEL)
-        row:SetFont("ZoFontGameSmall")
-        row:SetColor(0.95, 0.95, 0.95, 1)
-        row:SetMaxLineCount(0)
-        row:SetMouseEnabled(true)
-
-        row:SetHandler("OnMouseEnter", function(self)
-            if (self.abilityId and self.abilityId > 0) then
-                local anchor = isLeftColumn and LEFT or RIGHT ---@type AnchorPosition
-                local offsetX = isLeftColumn and 8 or -8
-                local myPoint = isLeftColumn and RIGHT or LEFT ---@type AnchorPosition
-                InitializeTooltip(InformationTooltip, self, anchor, offsetX, 0, myPoint)
-                InformationTooltip:SetAbilityId(self.abilityId)
-            end
-        end)
-
-        row:SetHandler("OnMouseExit", function()
-            ClearTooltip(InformationTooltip)
-        end)
-
-        rowList[index] = row
-    end
-
-    local colWidth = headerControl:GetWidth()
-    if (colWidth and colWidth > 0) then
-        row:SetWidth(colWidth)
-    end
-    row:SetHeight(0)
-
-    row:ClearAnchors()
-    if (index == 1) then
-        row:SetAnchor(TOPLEFT, headerControl, BOTTOMLEFT, 0, 6)
-    else
-        row:SetAnchor(TOPLEFT, rowList[index - 1], BOTTOMLEFT, 0, 2)
-    end
-
-    return row
 end
 
 function createTrackerWindow()
@@ -855,7 +763,6 @@ if (EVENT_ENDLESS_DUNGEON_BUFF_STACK_COUNT_UPDATED) then
     end)
 end
 
-
 EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerCycle", EVENT_ENDLESS_DUNGEON_CYCLE_STARTED, function()
     if (IsInstanceEndlessDungeon()) then
         AH.ClearPartnerVerses()
@@ -998,11 +905,22 @@ EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerInit", EVENT_ENDLESS_DUNGE
     AH.UpdateDuoTrackerVisibility()
 end)
 
--- Built-in ESO event that fires when an Endless Dungeon run ends (including abandoning via Reset Hourglass)
+-- Built-in ESO event that fires when an Endless Dungeon run ends
 if (EVENT_ENDLESS_DUNGEON_COMPLETED) then
     EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerCompleted", EVENT_ENDLESS_DUNGEON_COMPLETED, function()
-        if (IsInstanceEndlessDungeon()) then
+        AH.ResetDuoTracker()
+    end)
+end
+
+-- Fires when Threads of Fate change (0 = run ended, 3 = Hourglass reset)
+if (EVENT_ENDLESS_DUNGEON_ATTEMPTS_REMAINING_CHANGED) then
+    EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerAttempts", EVENT_ENDLESS_DUNGEON_ATTEMPTS_REMAINING_CHANGED, function(_, attemptsRemaining)
+        if (attemptsRemaining == 0) then
             AH.ResetDuoTracker()
+        elseif (IsInstanceEndlessDungeon()) then
+            zo_callLater(function()
+                refreshWindow()
+            end, 300)
         end
     end)
 end
@@ -1025,33 +943,20 @@ if (ENDLESS_DUNGEON_MANAGER and type(ENDLESS_DUNGEON_MANAGER.RegisterCallback) =
     end)
 end
 
--- Fires when Threads of Fate reset (such as using the Reset Hourglass)
+-- Fires when Threads of Fate change (0 = run ended, 3 = Hourglass reset)
 if (EVENT_ENDLESS_DUNGEON_ATTEMPTS_REMAINING_CHANGED) then
-    EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerAttempts", EVENT_ENDLESS_DUNGEON_ATTEMPTS_REMAINING_CHANGED, function()
+    EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerAttempts", EVENT_ENDLESS_DUNGEON_ATTEMPTS_REMAINING_CHANGED, function(_, attemptsRemaining)
         if (IsInstanceEndlessDungeon()) then
-            zo_callLater(function()
-                refreshWindow()
-            end, 300)
+            if (attemptsRemaining == 0) then
+                AH.ResetDuoTracker()
+            else
+                zo_callLater(function()
+                    refreshWindow()
+                end, 300)
+            end
         end
     end)
 end
-
-EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerActivated", EVENT_PLAYER_ACTIVATED, function()
-    if (IsInstanceEndlessDungeon()) then
-        if (isFreshRunState()) then
-            AH.ResetDuoTracker()
-        else
-            refreshWindow()
-            if (IsUnitGrouped("player")) then
-                zo_callLater(function()
-                    AH.BroadcastDuoTrackerState()
-                end, 3000)
-            end
-        end
-    end
-
-    AH.UpdateDuoTrackerVisibility()
-end)
 
 local function updatePartnerNameFromGroup()
     local trackerData = getTrackerData()
@@ -1105,3 +1010,4 @@ EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerActivated", EVENT_PLAYER_A
 
     AH.UpdateDuoTrackerVisibility()
 end)
+
