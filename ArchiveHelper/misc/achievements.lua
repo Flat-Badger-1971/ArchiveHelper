@@ -61,16 +61,19 @@ end
 
 AH.IncompleteAchievements = {}
 
+AH.IncompleteAchievements = {}
+
 function AH.FindMissingAbilityIds(event, id)
     if (event == EVENT_ACHIEVEMENT_UPDATED) then
         AH.EventNotifier(id)
-
-        if (AH.ACHIEVEMENTS and AH.ACHIEVEMENTS.IDS and AH.ACHIEVEMENTS.IDS[id]) then
-            return
-        end
     end
 
     local achievementIds = AH.GetAchievementsList()
+
+    if (event == EVENT_ACHIEVEMENT_UPDATED and not ZO_IsElementInNumericallyIndexedTable(achievementIds, id)) then
+        return
+    end
+
     local incomplete = {}
 
     ZO_ClearNumericallyIndexedTable(AH.MissingAbilities)

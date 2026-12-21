@@ -66,7 +66,8 @@ function AH.OnBuffSelectorShowing()
             local generalIds = AH.GetAbilityNeededForGeneralAchievement(buffInfo.abilityId)
             local record = AH.GetRecord(buffInfo.abilityId, AH.MissingAbilities)
 
-            if (record or (#generalIds > 0)) then
+            --if (record or (#generalIds > 0)) then
+            if (record) then
                 local position = positionOffsets[getNextPosition(buffInfo.index)]
                 local buff = _G[string.format("%sBuff%d", container, buffInfo.index)]
                 local icon = AH.CreateIcon("ACH", buff, position.x, position.y)

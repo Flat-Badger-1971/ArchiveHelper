@@ -34,12 +34,15 @@ end
 
 function AH.EventNotifier(id)
     if (AH.Vars.Notify) then
-        if (AH.ACHIEVEMENTS and AH.ACHIEVEMENTS.IDS and AH.ACHIEVEMENTS.IDS[id]) then
+        if (AH.ACHIEVEMENTS.IDS[id]) then
             local status = AH.LC.GetAchievementStatus(id)
-            if (status == ZO_ACHIEVEMENTS_COMPLETION_STATUS.IN_PROGRESS) then
+            if
+                (status == ZO_ACHIEVEMENTS_COMPLETION_STATUS.IN_PROGRESS or
+                    status == ZO_ACHIEVEMENTS_COMPLETION_STATUS.IN_PROGRESS)
+            then
                 local announce = true
 
-                if (AH.ACHIEVEMENTS.LIMIT and ZO_IsElementInNumericallyIndexedTable(AH.ACHIEVEMENTS.LIMIT, id)) then
+                if (ZO_IsElementInNumericallyIndexedTable(AH.ACHIEVEMENTS.IDS, id)) then
                     local _, completed, required = GetAchievementCriterion(id, 1)
                     local remaining = required - completed
 
