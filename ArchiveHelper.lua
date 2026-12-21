@@ -1,12 +1,12 @@
-local AH = _G.ArchiveHelper
+local AH = ArchiveHelper
 
 local function Initialise()
     -- saved variables
     AH.Vars =
-        _G.LibSavedVars:NewAccountWide("ArchiveHelperSavedVars", "Account", AH.Defaults):AddCharacterSettingsToggle(
-        "ArchiveHelperSavedVars",
-        "Characters"
-    ):EnableDefaultsTrimming()
+        LibSavedVars:NewAccountWide("ArchiveHelperSavedVars", "Account", AH.Defaults):AddCharacterSettingsToggle(
+            "ArchiveHelperSavedVars",
+            "Characters"
+        ):EnableDefaultsTrimming()
 
     AH.RegisterSettings()
 
@@ -33,7 +33,7 @@ local function Initialise()
         AH.IsRu = true
     end
 
-    _G.SLASH_COMMANDS["/ah"] = function(...)
+    SLASH_COMMANDS["/ah"] = function(...)
         AH.HandleSlashCommand(...)
     end
 end
@@ -43,8 +43,8 @@ function AH.OnAddonLoaded(_, addonName)
         return
     end
 
-    if (_G.LibChatMessage ~= nil) then
-        AH.Chat = _G.LibChatMessage(AH.Name, "AH")
+    if (LibChatMessage ~= nil) then
+        AH.Chat = LibChatMessage(AH.Name, "AH")
     end
 
     EVENT_MANAGER:UnregisterForEvent(AH.Name, EVENT_ADD_ON_LOADED)
@@ -53,3 +53,13 @@ function AH.OnAddonLoaded(_, addonName)
 end
 
 EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_ADD_ON_LOADED, AH.OnAddonLoaded)
+
+EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_ADD_ON_LOADED, AH.OnAddonLoaded)
+
+if (not AH.GetProgressionTextPatched and ZO_EndlessDungeonManager and type(ZO_EndlessDungeonManager.GetProgressionText) == "function") then
+    AH.GetProgressionTextPatched = true
+    local origGetProgressionText = ZO_EndlessDungeonManager.GetProgressionText
+    function ZO_EndlessDungeonManager.GetProgressionText(stage, cycle, arc, useThickOutlineIcons)
+        return origGetProgressionText(stage or 0, cycle or 0, arc or 0, useThickOutlineIcons)
+    end
+end

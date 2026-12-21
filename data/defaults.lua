@@ -1,8 +1,8 @@
-_G.ArchiveHelper = {
-    LC = _G.LibFBCommon,
+ArchiveHelper = {
+    LC = LibFBCommon,
     Defaults = {
         Auditor = false,
-        AvatarVisionCount = {IRON = 0, WOLF = 0, ICE = 0},
+        AvatarVisionCount = { IRON = 0, WOLF = 0, ICE = 0 },
         CheckQuestItems = true,
         CountTomes = true,
         EchoingDenTimer = 60,
@@ -28,12 +28,14 @@ _G.ArchiveHelper = {
         ShowSelection = true,
         ShowStacks = true,
         ShowTimer = true,
+        ShowDuoTracker = true,
+        DuoTrackerPosition = { left = 120, top = 220, width = 380, height = 340 },
         TerrainWarnings = true,
         Theatre = true,
         UseDisplayName = false
     },
     ArchiveIndex = 2407,
-    ArchiveQuests = {GetQuestName(7091), GetQuestName(7101), GetQuestName(7102)},
+    ArchiveQuests = { GetQuestName(7091), GetQuestName(7101), GetQuestName(7102) },
     CrossingOptions = {
         "1542L36",
         "1624R53",
@@ -48,37 +50,37 @@ _G.ArchiveHelper = {
     InEchoingDen = false,
     Keys = {},
     Marauders = {
-        GetString(_G.ARCHIVEHELPER_MARAUDER_GOTHMAU),
-        GetString(_G.ARCHIVEHELPER_MARAUDER_HILKARAX),
-        GetString(_G.ARCHIVEHELPER_MARAUDER_ULMOR),
-        GetString(_G.ARCHIVEHELPER_MARAUDER_BITTOG),
-        GetString(_G.ARCHIVEHELPER_MARAUDER_ZULFIMBUL)
+        GetString(ARCHIVEHELPER_MARAUDER_GOTHMAU),
+        GetString(ARCHIVEHELPER_MARAUDER_HILKARAX),
+        GetString(ARCHIVEHELPER_MARAUDER_ULMOR),
+        GetString(ARCHIVEHELPER_MARAUDER_BITTOG),
+        GetString(ARCHIVEHELPER_MARAUDER_ZULFIMBUL)
     },
     Name = "ArchiveHelper",
     SearchText = {},
     Shards = {},
     TerrainWarnings = true,
-    Tomeshells = {Solo = 4, Duo = 8},
-    DATA_ID = 28, -- map id for libDataShare
+    Tomeshells = { Solo = 4, Duo = 8 },
+    DATA_ID = 428, -- map id for libDataShare
     DEBUG = false,
     ICONS = {
-        ACH = {name = "login/login_icon_yield", colour = {1, 0, 0, 1}},
-        FAV = {name = "campaign/overview_indexicon_bonus_down", colour = {0, 1, 0, 1}},
-        IRON = {name = "icons/achievement_u40_ed2_iron_atronach", colour = {1, 1, 1, 1}},
-        WOLF = {name = "icons/achievement_u40_ed2_werewolf_behemoth", colour = {1, 1, 1, 1}},
-        ICE = {name = "icons/achievement_u40_ed2_ice_avatar", colour = {1, 1, 1, 1}},
-        AVOID = {name = "castbar/forbiddenaction", colour = {1, 0, 0, 1}},
-        UNDEAD = {name = "icons/poly_lich", colour = {1, 1, 1, 1}}
+        ACH = { name = "login/login_icon_yield", colour = { 1, 0, 0, 1 } },
+        FAV = { name = "campaign/overview_indexicon_bonus_down", colour = { 0, 1, 0, 1 } },
+        IRON = { name = "icons/achievement_u40_ed2_iron_atronach", colour = { 1, 1, 1, 1 } },
+        WOLF = { name = "icons/achievement_u40_ed2_werewolf_behemoth", colour = { 1, 1, 1, 1 } },
+        ICE = { name = "icons/achievement_u40_ed2_ice_avatar", colour = { 1, 1, 1, 1 } },
+        AVOID = { name = "castbar/forbiddenaction", colour = { 1, 0, 0, 1 } },
+        UNDEAD = { name = "icons/poly_lich", colour = { 1, 1, 1, 1 } }
     },
     LF = string.char(10),
     MAPS = {
-        TREACHEROUS_CROSSING = {id = 2420, name = GetString(_G.ARCHIVEHELPER_MAP_TREACHEROUS_CROSSING)},
-        HAEFELS_BUTCHERY = {id = 2421, name = GetString(_G.ARCHIVEHELPER_MAP_HAEFELS_BUTCHERY)},
-        FILERS_WING = {id = 2422, name = GetString(_G.ARCHIVEHELPER_MAP_FILERS_WING)},
-        ECHOING_DEN = {id = 2423, name = GetString(_G.ARCHIVEHELPER_MAP_ECHOING_DEN)},
-        THEATRE_OF_WAR = {id = 2424, name = GetString(_G.ARCHIVEHELPER_MAP_THEATRE_OF_WAR)},
-        DESTOZUNOS_LIBRARY = {id = 2425, name = GetString(_G.ARCHIVEHELPER_MAP_DESTOZUNOS_LIBRARY)},
-        FRIGID_WATERS = {2567},
+        TREACHEROUS_CROSSING = { id = 2420, name = GetString(ARCHIVEHELPER_MAP_TREACHEROUS_CROSSING) },
+        HAEFELS_BUTCHERY = { id = 2421, name = GetString(ARCHIVEHELPER_MAP_HAEFELS_BUTCHERY) },
+        FILERS_WING = { id = 2422, name = GetString(ARCHIVEHELPER_MAP_FILERS_WING) },
+        ECHOING_DEN = { id = 2423, name = GetString(ARCHIVEHELPER_MAP_ECHOING_DEN) },
+        THEATRE_OF_WAR = { id = 2424, name = GetString(ARCHIVEHELPER_MAP_THEATRE_OF_WAR) },
+        DESTOZUNOS_LIBRARY = { id = 2425, name = GetString(ARCHIVEHELPER_MAP_DESTOZUNOS_LIBRARY) },
+        FRIGID_WATERS = { 2567 },
         TOTHER_ONE = {}
     },
     OAKENSOUL = 187658,
@@ -90,7 +92,9 @@ _G.ArchiveHelper = {
         GW = 4,
         ABILITY = 5,
         CROSSING = 6,
-        SHARING = 7
+        SHARING = 7,
+        TRACKER_SYNC = 8,
+        TRACKER_REQUEST = 9
     },
     SKILL_TYPE_PET = 999,
     SORCERER = 2,

@@ -1,5 +1,4 @@
 -- English localisation
--- luacheck: push ignore 631
 local L = function(k, v)
     ZO_CreateStringId("ARCHIVEHELPER_" .. k, v)
 end
@@ -28,14 +27,20 @@ L("CROSSING_SLASH", "helper")
 L("CROSSING_START", "Start")
 L("CROSSING_SUCCESS", "Solved") -- You Solved the Corridor Puzzle
 L("CROSSING_TITLE", "Treacherous Crossing Helper")
-
 L(
     "CROSSING_INSTRUCTIONS",
     "Find the switch corresponding to the start of the path and select it in the dropdown below (1 is the leftmost switch, 6 the rightmost)." ..
-        " Then, if necessary, find the 2nd step or the end of the path, until only one solution remains."
+    " Then, if necessary, find the 2nd step or the end of the path, until only one solution remains."
 )
 L("CYCLE_BOSS", "Cycle boss next")
 L("DEN_TIMER", "<<1[0s remaining/1s remaining/$ds remaining]>>")
+L("DUO_CLEAR", "Clear Tracked Picks")
+L("DUO_NAME", "Duo Verse & Vision Tracker")
+L("DUO_PREVIEW", "Preview / Unlock Tracker Window")
+L("DUO_PREVIEW_TOOLTIP", "Temporarily shows the tracker window outside the Infinite Archive so you can drag and resize it.")
+L("DUO_RESET", "Reset Position & Size")
+L("DUO_SHOW", "Show Duo Tracker Window")
+L("DUO_SHOW_TOOLTIP", "Displays a movable, resizable overlay showing verses and visions selected by you and your duo partner inside the Infinite Archive.")
 L("FABLED", "Fabled")
 L("FABLED_MARKER", "Add Target Markers to Fabled")
 L(
@@ -47,12 +52,12 @@ L("GW", "Gw the Pilferer")
 L("GW_MARKER", "Add Target Marker to Gw the Pilferer")
 L("GW_PLAY", "Play warning when Gw has been marked")
 L("HERD", "Herd the Ghost Lights")
-L("HERD_FAIL", "Enough") -- You Did Not Herd Enough Ghostlights
+L("HERD_FAIL", "Enough")      -- You Did Not Herd Enough Ghostlights
 L("HERD_SUCCESS", "Returned") -- You Successfully Returned the Ghostlights
 L("MARAUDER_MARKER", "Add Target Markers to Marauders")
 L("MARAUDER_INCOMING_PLAY", "Play warning for incoming Marauders")
 L("OPTIONAL_LIBS_CHAT", "Archive Helper works best with LibChatMessage installed.")
-L("OPTIONAL_LIBS_SHARE", "For Duo mode to work effectively, please install LibDataShare.")
+L("OPTIONAL_LIBS_SHARE", "For Duo mode to work effectively, please install libGroupBroadcast.")
 L("PREVENT", "Prevent accidental buff selection")
 L("PREVENT_TOOLTIP", "Disables the buff selection briefly when the panel opens to prevent accidental selection.")
 L("PROGRESS", "<<1>> criteria advanced. <<2>> remaining.")
@@ -74,7 +79,7 @@ L("SHOW_COUNT", "Show Tomeshell count in the Filer's Wing")
 L("SHOW_CROSSING_HELPER", "Show Treacherous Crossing helper")
 L(
     "SHOW_COUNT_TOOLTIP",
-    "For Duo mode to work correctly, the other player must have this addon installed. Both players must also have LibDataShare installed."
+    "For Duo mode to work correctly, the other player must have this addon installed. Both players must also have libGroupBroadcast installed."
 )
 L("SHOW_ECHO", "Show timer in the Echoing Den")
 L("SHOW_SELECTION", "Show buff selection in group chat")
