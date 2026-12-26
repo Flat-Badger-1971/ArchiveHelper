@@ -1025,4 +1025,3 @@ EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerActivated", EVENT_PLAYER_A
 
     AH.UpdateDuoTrackerVisibility()
 end)
-

@@ -189,8 +189,8 @@ for id in pairs(builtIds) do
 end
 
 AH.ACHIEVEMENTS = {
-    IDS = builtIds,
-    LIMIT = limitIds,
+    IDS = AH.LC.BuildList(achievementIds),
+    LIMIT = limitIds
 }
 
 AH.SKILL_TYPE_BUFFS = {
