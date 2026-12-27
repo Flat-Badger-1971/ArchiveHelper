@@ -1,6 +1,6 @@
-local AH = _G.ArchiveHelper
+local AH = ArchiveHelper
 
-AH.LAM = _G.LibAddonMenu2
+AH.LAM = LibAddonMenu2
 
 local panel = {
     type = "panel",
@@ -89,8 +89,10 @@ local function getFavourites()
 end
 
 local function updateFavourites()
-    _G.ARCHIVEHELPER_FAVOURITES_LIST.data.text = getFavourites()
-    _G.ARCHIVEHELPER_FAVOURITES_LIST:UpdateValue()
+    --- @diagnostic disable: undefined-field
+    ARCHIVEHELPER_FAVOURITES_LIST.data.text = getFavourites()
+    ARCHIVEHELPER_FAVOURITES_LIST:UpdateValue()
+    --- @diagnostic enable: undefined-field
 end
 
 local removeIgnoreChoices = {}
@@ -141,8 +143,10 @@ local function getIgnore()
 end
 
 local function updateIgnore()
-    _G.ARCHIVEHELPER_IGNORE_LIST.data.text = getIgnore()
-    _G.ARCHIVEHELPER_IGNORE_LIST:UpdateValue()
+    --- @diagnostic disable: undefined-field
+    ARCHIVEHELPER_IGNORE_LIST.data.text = getIgnore()
+    ARCHIVEHELPER_IGNORE_LIST:UpdateValue()
+    --- @diagnostic enable: undefined-field
 end
 
 local function getSecondsOptions()
@@ -162,15 +166,15 @@ local function buildOptions()
     local yellow = AH.LC.Yellow
 
     if (not AH.Chat) then
-        optional = yellow:Colorize(GetString(_G.ARCHIVEHELPER_OPTIONAL_LIBS_CHAT))
+        optional = yellow:Colorize(GetString(ARCHIVEHELPER_OPTIONAL_LIBS_CHAT))
     end
 
-    if (not _G.LibDataShare) then
+    if (not LibGroupBroadcast) then
         if (optional ~= "") then
             optional = optional .. AH.LF
         end
 
-        optional = optional .. yellow:Colorize(GetString(_G.ARCHIVEHELPER_OPTIONAL_LIBS_SHARE))
+        optional = optional .. yellow:Colorize(GetString(ARCHIVEHELPER_OPTIONAL_LIBS_SHARE))
     end
 
     local options = {
@@ -186,7 +190,7 @@ local function buildOptions()
         },
         [3] = {
             type = "checkbox",
-            name = AH.LC.Format(_G.ARCHIVEHELPER_PROGRESS_ACHIEVEMENT),
+            name = AH.LC.Format(ARCHIVEHELPER_PROGRESS_ACHIEVEMENT),
             getFunc = function()
                 return AH.Vars.Notify
             end,
@@ -197,8 +201,8 @@ local function buildOptions()
         },
         [4] = {
             type = "checkbox",
-            name = AH.LC.Format(_G.ARCHIVEHELPER_PROGRESS_CHAT),
-            tooltip = AH.LC.Format(_G.ARCHIVEHELPER_REQUIRES),
+            name = AH.LC.Format(ARCHIVEHELPER_PROGRESS_CHAT),
+            tooltip = AH.LC.Format(ARCHIVEHELPER_REQUIRES),
             getFunc = function()
                 return AH.Vars.NotifyChat
             end,
@@ -212,7 +216,7 @@ local function buildOptions()
         },
         [5] = {
             type = "checkbox",
-            name = AH.LC.Format(_G.ARCHIVEHELPER_PROGRESS_SCREEN),
+            name = AH.LC.Format(ARCHIVEHELPER_PROGRESS_SCREEN),
             getFunc = function()
                 return AH.Vars.NotifyScreen
             end,
@@ -226,9 +230,9 @@ local function buildOptions()
         },
         [6] = {
             type = "checkbox",
-            name = AH.LC.Format(_G.ARCHIVEHELPER_SHOW_SELECTION),
-            tooltip = AH.LC.Format(_G.ARCHIVEHELPER_REQUIRES) ..
-                ". " .. AH.LC.Format(_G.ARCHIVEHELPER_SHOW_COUNT_TOOLTIP),
+            name = AH.LC.Format(ARCHIVEHELPER_SHOW_SELECTION),
+            tooltip = AH.LC.Format(ARCHIVEHELPER_REQUIRES) ..
+                ". " .. AH.LC.Format(ARCHIVEHELPER_SHOW_COUNT_TOOLTIP),
             getFunc = function()
                 return AH.Vars.ShowSelection
             end,
@@ -242,16 +246,16 @@ local function buildOptions()
         },
         [7] = {
             type = "checkbox",
-            name = AH.LC.Format(_G.ARCHIVEHELPER_SHOW_SELECTION_DISPLAY_NAME),
+            name = AH.LC.Format(ARCHIVEHELPER_SHOW_SELECTION_DISPLAY_NAME),
             tooltip = function()
-                if (_G.ARCHIVEHELPER_SHOW_SELECTION_DISPLAY_NAME_TOOLTIP) then
+                if (ARCHIVEHELPER_SHOW_SELECTION_DISPLAY_NAME_TOOLTIP) then
                     return string.format(
                         "%s. %s",
-                        AH.LC.Format(_G.ARCHIVEHELPER_SHOW_SELECTION_DISPLAY_NAME_TOOLTIP),
-                        AH.LC.Format(_G.ARCHIVEHELPER_REQUIRES)
+                        AH.LC.Format(ARCHIVEHELPER_SHOW_SELECTION_DISPLAY_NAME_TOOLTIP),
+                        AH.LC.Format(ARCHIVEHELPER_REQUIRES)
                     )
                 else
-                    return AH.LC.Format(_G.ARCHIVEHELPER_REQUIRES)
+                    return AH.LC.Format(ARCHIVEHELPER_REQUIRES)
                 end
             end,
             getFunc = function()
@@ -267,10 +271,10 @@ local function buildOptions()
         },
         [8] = {
             type = "checkbox",
-            name = AH.LC.Format(_G.ARCHIVEHELPER_SHOW_TERRAIN_WARNING),
+            name = AH.LC.Format(ARCHIVEHELPER_SHOW_TERRAIN_WARNING),
             tooltip = function()
-                if (_G.ARCHIVEHELPER_SHOW_TERRAIN_WARNING_TOOLTIP) then
-                    return AH.LC.Format(_G.ARCHIVEHELPER_SHOW_TERRAIN_WARNING_TOOLTIP)
+                if (ARCHIVEHELPER_SHOW_TERRAIN_WARNING_TOOLTIP) then
+                    return AH.LC.Format(ARCHIVEHELPER_SHOW_TERRAIN_WARNING_TOOLTIP)
                 end
             end,
             getFunc = function()
@@ -288,8 +292,8 @@ local function buildOptions()
         },
         [10] = {
             type = "checkbox",
-            name = AH.LC.Format(_G.ARCHIVEHELPER_REMINDER),
-            tooltip = AH.LC.Format(_G.ARCHIVEHELPER_REMINDER_TOOLTIP),
+            name = AH.LC.Format(ARCHIVEHELPER_REMINDER),
+            tooltip = AH.LC.Format(ARCHIVEHELPER_REMINDER_TOOLTIP),
             getFunc = function()
                 return AH.Vars.ShowNotice
             end,
@@ -300,7 +304,7 @@ local function buildOptions()
         },
         [11] = {
             type = "checkbox",
-            name = AH.LC.Format(_G.ARCHIVEHELPER_REMINDER_QUEST),
+            name = AH.LC.Format(ARCHIVEHELPER_REMINDER_QUEST),
             getFunc = function()
                 return AH.Vars.CheckQuestItems
             end,
@@ -311,8 +315,8 @@ local function buildOptions()
         },
         [12] = {
             type = "checkbox",
-            name = AH.LC.Format(_G.ARCHIVEHELPER_PREVENT),
-            tooltip = AH.LC.Format(_G.ARCHIVEHELPER_PREVENT_TOOLTIP),
+            name = AH.LC.Format(ARCHIVEHELPER_PREVENT),
+            tooltip = AH.LC.Format(ARCHIVEHELPER_PREVENT_TOOLTIP),
             getFunc = function()
                 return AH.Vars.PreventSelection
             end,
@@ -323,7 +327,7 @@ local function buildOptions()
         },
         [13] = {
             type = "checkbox",
-            name = AH.LC.Format(_G.ARCHIVEHELPER_AUDITOR),
+            name = AH.LC.Format(ARCHIVEHELPER_AUDITOR),
             getFunc = function()
                 return AH.Vars.Auditor
             end,
@@ -337,12 +341,12 @@ local function buildOptions()
         },
         [14] = {
             type = "header",
-            name = AH.LC.Format(_G.ARCHIVEHELPER_BONUS),
+            name = AH.LC.Format(ARCHIVEHELPER_BONUS),
             width = "full"
         },
         [15] = {
             type = "checkbox",
-            name = AH.LC.Format(_G.ARCHIVEHELPER_SHOW_ECHO),
+            name = AH.LC.Format(ARCHIVEHELPER_SHOW_ECHO),
             getFunc = function()
                 return AH.Vars.ShowTimer
             end,
@@ -356,7 +360,7 @@ local function buildOptions()
             name = string.format(
                 "%s (%s)",
                 AH.LC.Format(SI_ABILITY_TOOLTIP_DURATION_LABEL),
-                AH.LC.Format(_G.ARCHIVEHELPER_SECONDS):lower()
+                zo_strlower(AH.LC.Format(ARCHIVEHELPER_SECONDS))
             ),
             choices = getSecondsOptions(),
             getFunc = function()
@@ -372,8 +376,8 @@ local function buildOptions()
         },
         [17] = {
             type = "checkbox",
-            name = AH.LC.Format(_G.ARCHIVEHELPER_SHOW_COUNT),
-            tooltip = AH.LC.Format(_G.ARCHIVEHELPER_SHOW_COUNT_TOOLTIP),
+            name = AH.LC.Format(ARCHIVEHELPER_SHOW_COUNT),
+            tooltip = AH.LC.Format(ARCHIVEHELPER_SHOW_COUNT_TOOLTIP),
             getFunc = function()
                 return AH.Vars.CountTomes
             end,
@@ -384,7 +388,7 @@ local function buildOptions()
         },
         [18] = {
             type = "checkbox",
-            name = AH.LC.Format(_G.ARCHIVEHELPER_SHOW_CROSSING_HELPER),
+            name = AH.LC.Format(ARCHIVEHELPER_SHOW_CROSSING_HELPER),
             getFunc = function()
                 return AH.Vars.ShowHelper
             end,
@@ -395,7 +399,7 @@ local function buildOptions()
         },
         [19] = {
             type = "checkbox",
-            name = AH.LC.Format(_G.ARCHIVEHELPER_SHOW_THEATRE_WARNING),
+            name = AH.LC.Format(ARCHIVEHELPER_SHOW_THEATRE_WARNING),
             getFunc = function()
                 return AH.Vars.Theatre
             end,
@@ -411,10 +415,10 @@ local function buildOptions()
         },
         [21] = {
             type = "checkbox",
-            name = AH.LC.Format(_G.ARCHIVEHELPER_FABLED_MARKER),
+            name = AH.LC.Format(ARCHIVEHELPER_FABLED_MARKER),
             tooltip = function()
                 if (not AH.CompatibilityCheck()) then
-                    return AH.LC.Format(_G.ARCHIVEHELPER_FABLED_TOOLTIP)
+                    return AH.LC.Format(ARCHIVEHELPER_FABLED_TOOLTIP)
                 end
             end,
             getFunc = function()
@@ -430,10 +434,10 @@ local function buildOptions()
         },
         [22] = {
             type = "checkbox",
-            name = AH.LC.Format(_G.ARCHIVEHELPER_SHARD_MARKER),
+            name = AH.LC.Format(ARCHIVEHELPER_SHARD_MARKER),
             tooltip = function()
                 if (not AH.CompatibilityCheck()) then
-                    return AH.LC.Format(_G.ARCHIVEHELPER_FABLED_TOOLTIP)
+                    return AH.LC.Format(ARCHIVEHELPER_FABLED_TOOLTIP)
                 end
             end,
             getFunc = function()
@@ -446,10 +450,10 @@ local function buildOptions()
         },
         [23] = {
             type = "checkbox",
-            name = AH.LC.Format(_G.ARCHIVEHELPER_SHARD_IGNORE),
+            name = AH.LC.Format(ARCHIVEHELPER_SHARD_IGNORE),
             tooltip = function()
                 if (not AH.CompatibilityCheck()) then
-                    return AH.LC.Format(_G.ARCHIVEHELPER_FABLED_TOOLTIP)
+                    return AH.LC.Format(ARCHIVEHELPER_FABLED_TOOLTIP)
                 end
             end,
             getFunc = function()
@@ -465,7 +469,7 @@ local function buildOptions()
         },
         [24] = {
             type = "checkbox",
-            name = AH.LC.Format(_G.ARCHIVEHELPER_GW_MARKER),
+            name = AH.LC.Format(ARCHIVEHELPER_GW_MARKER),
             getFunc = function()
                 return AH.Vars.GwCheck
             end,
@@ -476,7 +480,7 @@ local function buildOptions()
         },
         [25] = {
             type = "checkbox",
-            name = AH.LC.Format(_G.ARCHIVEHELPER_GW_PLAY),
+            name = AH.LC.Format(ARCHIVEHELPER_GW_PLAY),
             getFunc = function()
                 return AH.Vars.GwPlay or false
             end,
@@ -490,7 +494,7 @@ local function buildOptions()
         },
         [26] = {
             type = "checkbox",
-            name = AH.LC.Format(_G.ARCHIVEHELPER_MARAUDER_MARKER) ..
+            name = AH.LC.Format(ARCHIVEHELPER_MARAUDER_MARKER) ..
                 " " .. zo_iconFormat("/esoui/art/targetmarkers/target_white_skull_64.dds", 24, 24),
             getFunc = function()
                 return AH.Vars.MarauderCheck
@@ -502,7 +506,7 @@ local function buildOptions()
         },
         [27] = {
             type = "checkbox",
-            name = AH.LC.Format(_G.ARCHIVEHELPER_MARAUDER_INCOMING_PLAY),
+            name = AH.LC.Format(ARCHIVEHELPER_MARAUDER_INCOMING_PLAY),
             getFunc = function()
                 return AH.Vars.MarauderPlay or false
             end,
@@ -547,7 +551,7 @@ local function buildOptions()
 
     options[#options + 1] = {
         type = "checkbox",
-        name = yellow:Colorize("(1)   ") .. AH.LC.Format(_G.ARCHIVEHELPER_STACKS),
+        name = yellow:Colorize("(1)   ") .. AH.LC.Format(ARCHIVEHELPER_STACKS),
         getFunc = function()
             return AH.Vars.ShowStacks
         end,
@@ -573,7 +577,7 @@ local function buildOptions()
     options[#options + 1] = {
         type = "checkbox",
         name = zo_iconFormat(string.format("/esoui/art/%s.dds", AH.ICONS.AVOID.name), 24, 24) ..
-            "|r " .. AH.LC.Format(_G.ARCHIVEHELPER_AVOID),
+            "|r " .. AH.LC.Format(ARCHIVEHELPER_AVOID),
         getFunc = function()
             return AH.Vars.MarkIgnore
         end,
@@ -638,7 +642,7 @@ local function buildOptions()
 
     options[#options + 1] = {
         type = "description",
-        text = AH.LC.Red:Colorize(AH.LC.Format(_G.ARCHIVEHELPER_WARNING)),
+        text = AH.LC.Red:Colorize(AH.LC.Format(ARCHIVEHELPER_WARNING)),
         width = "full"
     }
 
@@ -654,14 +658,14 @@ local function buildOptions()
 
     options[#options + 1] = {
         type = "header",
-        name = AH.LC.Format(_G.ARCHIVEHELPER_AVOID),
+        name = AH.LC.Format(ARCHIVEHELPER_AVOID),
         width = "full"
     }
 
     options[#options + 1] = {
         type = "checkbox",
-        name = AH.LC.Format(_G.ARCHIVEHELPER_USE_AUTO_AVOID),
-        tooltip = AH.LC.Format(_G.ARCHIVEHELPER_USE_AUTO_AVOID_TOOLTIP),
+        name = AH.LC.Format(ARCHIVEHELPER_USE_AUTO_AVOID),
+        tooltip = AH.LC.Format(ARCHIVEHELPER_USE_AUTO_AVOID_TOOLTIP),
         getFunc = function()
             return AH.Vars.AutoCheck
         end,
@@ -679,7 +683,7 @@ local function buildOptions()
 
     options[#options + 1] = {
         type = "dropdown",
-        name = AH.LC.Format(_G.ARCHIVEHELPER_ADD_AVOID),
+        name = AH.LC.Format(ARCHIVEHELPER_ADD_AVOID),
         choices = favouriteChoices,
         choicesValues = favouriteChoiceValues,
         scrollable = true,
@@ -700,7 +704,7 @@ local function buildOptions()
 
     options[#options + 1] = {
         type = "dropdown",
-        name = AH.LC.Format(_G.ARCHIVEHELPER_REMOVE_AVOID),
+        name = AH.LC.Format(ARCHIVEHELPER_REMOVE_AVOID),
         choices = removeIgnoreChoices,
         choicesValues = removeIgnoreChoiceValues,
         scrollable = true,
@@ -726,7 +730,7 @@ local function buildOptions()
 
     options[#options + 1] = {
         type = "description",
-        text = AH.LC.Red:Colorize(AH.LC.Format(_G.ARCHIVEHELPER_WARNING)),
+        text = AH.LC.Red:Colorize(AH.LC.Format(ARCHIVEHELPER_WARNING)),
         width = "full"
     }
 
@@ -739,6 +743,75 @@ local function buildOptions()
             return not AH.Vars.MarkIgnore
         end
     }
+
+    options[#options + 1] = {
+        type = "header",
+        name = GetString(ARCHIVEHELPER_DUO_NAME),
+        width = "full"
+    }
+
+    options[#options + 1] = {
+        type = "checkbox",
+        name = GetString(ARCHIVEHELPER_DUO_SHOW),
+        tooltip = GetString(ARCHIVEHELPER_DUO_SHOW_TOOLTIP),
+        getFunc = function()
+            return AH.Vars.ShowDuoTracker
+        end,
+        setFunc = function(value)
+            AH.Vars.ShowDuoTracker = value
+            if (AH.UpdateDuoTrackerVisibility) then
+                AH.UpdateDuoTrackerVisibility()
+            end
+        end,
+        width = "full"
+    }
+
+    options[#options + 1] = {
+        type = "checkbox",
+        name = GetString(ARCHIVEHELPER_DUO_PREVIEW),
+        tooltip = GetString(ARCHIVEHELPER_DUO_PREVIEW_TOOLTIP),
+        getFunc = function()
+            return false
+        end,
+        setFunc = function(value)
+            if (AH.SetDuoTrackerPreview) then
+                AH.SetDuoTrackerPreview(value)
+            end
+        end,
+        disabled = function()
+            return not AH.Vars.ShowDuoTracker
+        end,
+        width = "full"
+    }
+
+    options[#options + 1] = {
+        type = "button",
+        name = GetString(ARCHIVEHELPER_DUO_RESET),
+        func = function()
+            if (AH.ResetDuoTrackerPosition) then
+                AH.ResetDuoTrackerPosition()
+            end
+        end,
+        disabled = function()
+            return not AH.Vars.ShowDuoTracker
+        end,
+        width = "half"
+    }
+
+    options[#options + 1] = {
+        type = "button",
+        name = GetString(ARCHIVEHELPER_DUO_CLEAR),
+        func = function()
+            if (AH.ResetDuoTracker) then
+                AH.ResetDuoTracker()
+            end
+        end,
+        disabled = function()
+            return not AH.Vars.ShowDuoTracker
+        end,
+        width = "half"
+    }
+
 
     return options
 end

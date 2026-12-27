@@ -1,5 +1,12 @@
-[color=#ff9900][b]Version: 1.4.2 ---------------[/b][/color]
-Fixed achievement check bug
+[color=#ff9900][b]Version: 1.6.0 ---------------[/b][/color]
+*** Full credit to sshogrin for this update ***
+Update for patch 51
+Updated to LibGroupBroadcast by sshogrin
+New shared verses/visions tracker by sshogrin
+Minor bugfixes
+
+[color=#ff9900][b]Version: 1.5.0 ---------------[/b][/color]
+Update for patch 46
 
 [color=#ff9900][b]Version: 1.4.1 ---------------[/b][/color]
 Disabled theatre of war debug messages

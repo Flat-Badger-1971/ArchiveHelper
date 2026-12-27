@@ -1,5 +1,4 @@
 -- German localisation
--- luacheck: ignore 631
 local L = function(k, v)
     ZO_CreateStringId("ARCHIVEHELPER_" .. k, v)
 end
@@ -29,10 +28,18 @@ L("CROSSING_TITLE", "Tückischer Übergang Helfer")
 L(
     "CROSSING_INSTRUCTIONS",
     "Suchen Sie den Schalter, der dem Anfang des Pfades entspricht, und wählen Sie ihn in der Dropdown-Liste unten aus (1 ist der Schalter ganz links, 6 der ganz rechts)." ..
-        " Suchen Sie dann ggf. den 2. Schritt oder das Ende des Weges, bis nur noch eine Lösung übrig bleibt."
+    " Suchen Sie dann ggf. den 2. Schritt oder das Ende des Weges, bis nur noch eine Lösung übrig bleibt."
 )
 L("CYCLE_BOSS", "Bosskampf folgt")
 L("DEN_TIMER", "Noch <<1[0s übrig/1s übrig/$ds übrig]>>")
+L("DUO_CLEAR", "Verfolgte Auswahlen löschen")
+L("DUO_NAME", "Duo Vers- & Visionen-Tracker")
+L("DUO_PREVIEW", "Vorschau / Tracker-Fenster entsperren")
+L("DUO_PREVIEW_TOOLTIP", "Zeigt das Tracker-Fenster vorübergehend außerhalb des Endlosen Archivs an, damit Sie es ziehen und in der Größe ändern können.")
+L("DUO_RESET", "Tracker-Position & Größe zurücksetzen")
+L("DUO_SHOW", "Duo Tracker-Fenster anzeigen")
+L("DUO_SHOW_TOOLTIP",
+    "Zeigt eine verschiebbare, skalierbare Überlagerung an, die die von Ihnen und Ihrem Duo-Partner im Endlosen Archiv ausgewählten Verse und Visionen anzeigt.")
 L("FABLED", "umwobene")
 L("FABLED_MARKER", "Zielmarkierungen zu Sagenumwobenen hinzufügen")
 L(
@@ -45,12 +52,12 @@ L("GW", "Gw Langfinger")
 L("GW_MARKER", "Zielmarkierungen zu Gw Langfinger hinzufügen")
 L("GW_PLAY", "Warnung bei ankommenden Gw abspielen")
 L("HERD", "Hütet die Geisterlichter")
-L("HERD_FAIL", "ausreichend") -- Ihr habt nicht ausreichend Geisterlichter gehütet
+L("HERD_FAIL", "ausreichend")    -- Ihr habt nicht ausreichend Geisterlichter gehütet
 L("HERD_SUCCESS", "erfolgreich") -- Ihr habt die Geisterlichter erfolgreich zurückgebracht
 L("MARAUDER_MARKER", "Zielmarkierungen zu Marodeuren hinzufügen")
 L("MARAUDER_INCOMING_PLAY", "Warnung bei ankommenden Marodeuren abspielen")
 L("OPTIONAL_LIBS_CHAT", "Archive Helper funktioniert am besten, wenn LibChatMessage installiert ist.")
-L("OPTIONAL_LIBS_SHARE", "Damit der Duo-Modus effektiv funktioniert, installieren Sie bitte LibDataShare.")
+L("OPTIONAL_LIBS_SHARE", "Damit der Duo-Modus effektiv funktioniert, installieren Sie bitte libGroupBroadcast.")
 L("PREVENT", "Verhindern Sie eine versehentliche Buff-Auswahl")
 L("PREVENT_TOOLTIP", "Deaktiviert die Aktionstaste kurzzeitig, wenn die Buff-Auswahl geöffnet wird")
 L("PROGRESS", "<<1>> Kriterien fortgeschritten. <<2>> verbleiben.")
@@ -73,7 +80,7 @@ L("SHOW_CROSSING_HELPER", "Tückischer Übergang Helfer anzeigen")
 
 L(
     "SHOW_COUNT_TOOLTIP",
-    "Damit der Duo-Modus korrekt funktioniert, muss auch der andere Spieler dieses Addon installiert haben. Außerdem müssen beide Spieler LibDataShare installiert haben."
+    "Damit der Duo-Modus korrekt funktioniert, muss auch der andere Spieler dieses Addon installiert haben. Außerdem müssen beide Spieler libGroupBroadcast installiert haben."
 )
 L("SHOW_ECHO", "Verbleibende Zeit in der Hallende Höhle anzeigen")
 L("SHOW_SELECTION", "Buff-Auswahl im Gruppenchat anzeigen")
