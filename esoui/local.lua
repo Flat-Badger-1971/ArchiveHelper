@@ -1,7 +1,6 @@
 --- @meta
 --- @diagnostic disable
 
-GetEndlessDungeonProgression = {}
 InformationTooltip = {}
 LFM = {}
 LibFBCommon = {}
@@ -11,12 +10,6 @@ LibChatMessage = {}
 LibAddonMenu2 = {}
 pChat = {}
 
-EVENT_ENDLESS_DUNGEON_STAGE_STARTED = 0
-EVENT_ENDLESS_DUNGEON_CYCLE_STARTED = 0
-EVENT_ENDLESS_DUNGEON_ARC_STARTED = 0
-EVENT_ENDLESS_DUNGEON_ATTEMPTS_REMAINING_CHANGED = 0
-
-ENDLESS_DUNGEON_INITIALIZE_FLAGS_NEW_RUN = 0
 ZO_ACHIEVEMENTS_COMPLETION_STATUS = {
     COMPLETE = 1,
     INCOMPLETE = 2,

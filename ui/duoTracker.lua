@@ -168,7 +168,6 @@ local function populateColumnRows(entries, rowList, headerControl, isLeftColumn)
 end
 
 local HEADER_HEIGHT = 78 -- top offset down to the first row
-local ROW_STEP = 20      -- row height + 2px spacing
 local BOTTOM_PADDING = 8
 
 local function buildColumnEntries(entry)
@@ -275,30 +274,11 @@ function refreshWindow()
     local oName = partnerTag and getDisplayName(partnerTag, trackerData.partner.name) or
         ((trackerData.partner.name and trackerData.partner.name ~= "") and trackerData.partner.name or "Partner")
 
-    local stage, cycle, arc, attemptsRemaining, maxAttempts
+    local stage, cycle, arc, maxAttempts, attemptsRemaining
     if (IsInstanceEndlessDungeon() and ENDLESS_DUNGEON_MANAGER) then
-        if (type(GetEndlessDungeonProgression) == "function") then
-            stage, cycle, arc = GetEndlessDungeonProgression()
-        elseif (type(ENDLESS_DUNGEON_MANAGER.GetProgression) == "function") then
-            stage, cycle, arc = ENDLESS_DUNGEON_MANAGER:GetProgression()
-        end
-
-        if (type(GetEndlessDungeonAttemptsRemaining) == "function") then
-            attemptsRemaining = GetEndlessDungeonAttemptsRemaining()
-        elseif (type(ENDLESS_DUNGEON_MANAGER.GetAttemptsRemaining) == "function") then
-            attemptsRemaining = ENDLESS_DUNGEON_MANAGER:GetAttemptsRemaining()
-        end
-
-        if (type(GetEndlessDungeonMaxAttempts) == "function") then
-            maxAttempts = GetEndlessDungeonMaxAttempts()
-        elseif (type(ENDLESS_DUNGEON_MANAGER.GetMaxAttempts) == "function") then
-            maxAttempts = ENDLESS_DUNGEON_MANAGER:GetMaxAttempts()
-        end
-
-        -- Safe fallback if maxAttempts API isn't exposed on this patch
-        if (not maxAttempts and attemptsRemaining ~= nil) then
-            maxAttempts = math.max(3, attemptsRemaining)
-        end
+        stage, cycle, arc = ENDLESS_DUNGEON_MANAGER:GetProgression()
+        attemptsRemaining = ENDLESS_DUNGEON_MANAGER:GetAttemptsRemaining()
+        maxAttempts = math.max(3, attemptsRemaining)
 
         local liveVerses = getPlayerActiveBuffsByType(ENDLESS_DUNGEON_BUFF_TYPE_VERSE, "player")
         local liveVisions = getPlayerActiveBuffsByType(ENDLESS_DUNGEON_BUFF_TYPE_VISION, "player")
@@ -338,7 +318,7 @@ function refreshWindow()
             local threadText = ""
             if (attemptsRemaining ~= nil) then
                 local threadColor = (attemptsRemaining == 0) and "|cff4444" or ((attemptsRemaining == 1) and "|cffaa00" or "|cdddddd")
-                threadText = string.format("  •  Threads: %s%d/%d|r", threadColor, attemptsRemaining, maxAttempts or 3)
+                threadText = string.format("  •  Threads: %s%d/%d|r", threadColor, attemptsRemaining, maxAttempts)
             end
             progressLabel:SetText(string.format("|cddddddArc %d  •  Cycle %d  •  Stage %d%s|r", arc or 1, cycle or 1, stage or 1, threadText))
         else
@@ -523,7 +503,6 @@ end
 
 function AH.ResetDuoTracker()
     syncGeneration = syncGeneration + 1
-    lastArc, lastCycle, lastStage = nil, nil, nil
     local trackerData = getTrackerData()
 
     local partnerTag = getPartnerUnitTag and getPartnerUnitTag() or nil
@@ -608,14 +587,6 @@ function upsertAbility(list, abilityId, count, isSync)
         id = abilityId,
         count = (count and count < 999) and count or 1
     })
-end
-
-local function isMysteriousVerse(abilityId)
-    local info = AH.ABILITIES and AH.ABILITIES[abilityId]
-    if (info and (info.mysterious or info.isMysterious or info.category == "mysterious")) then
-        return true
-    end
-    return false
 end
 
 function AH.RecordDuoSelection(abilityId, count, name, unitTag)
@@ -747,7 +718,7 @@ end
 
 local verseSyncGen = 0
 
-EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerStage", EVENT_ENDLESS_DUNGEON_STAGE_STARTED, function()
+local function stageStarted()
     if (IsInstanceEndlessDungeon()) then
         refreshWindow()
         if (IsUnitGrouped("player")) then
@@ -756,35 +727,30 @@ EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerStage", EVENT_ENDLESS_DUNG
             end, 1500)
         end
     end
-end)
-
--- Fires immediately whenever a Verse or Vision is gained, stacked, or removed (including inside Portals to the Unknown)
-if (EVENT_ENDLESS_DUNGEON_BUFF_STACK_COUNT_UPDATED) then
-    EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerBuffStack", EVENT_ENDLESS_DUNGEON_BUFF_STACK_COUNT_UPDATED, function()
-        if (not IsInstanceEndlessDungeon()) then
-            return
-        end
-
-        refreshWindow()
-        if (IsUnitGrouped("player")) then
-            verseSyncGen = verseSyncGen + 1
-            local myGen = verseSyncGen
-            zo_callLater(function()
-                if (myGen == verseSyncGen and IsUnitGrouped("player")) then
-                    AH.BroadcastDuoTrackerState(true)
-                end
-            end, 600)
-        end
-    end)
 end
 
-EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerCycle", EVENT_ENDLESS_DUNGEON_CYCLE_STARTED, function()
+local function cycleStarted()
     if (IsInstanceEndlessDungeon()) then
         AH.ClearPartnerVerses()
     end
-end)
+end
 
-EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerArc", EVENT_ENDLESS_DUNGEON_ARC_STARTED, onProgressionChanged)
+local function buffStackUpdated()
+    if (not IsInstanceEndlessDungeon()) then
+        return
+    end
+
+    refreshWindow()
+    if (IsUnitGrouped("player")) then
+        verseSyncGen = verseSyncGen + 1
+        local myGen = verseSyncGen
+        zo_callLater(function()
+            if (myGen == verseSyncGen and IsUnitGrouped("player")) then
+                AH.BroadcastDuoTrackerState(true)
+            end
+        end, 600)
+    end
+end
 
 local function serializeList(list)
     local parts = {}
@@ -794,7 +760,7 @@ local function serializeList(list)
     return table.concat(parts, "|")
 end
 
-EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerBuffs", EVENT_EFFECT_CHANGED, function(_, _, _, _, unitTag)
+local function effectChanged(_, _, _, _, unitTag)
     if (not IsInstanceEndlessDungeon()) then
         return
     end
@@ -869,19 +835,14 @@ EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerBuffs", EVENT_EFFECT_CHANG
     elseif (string.sub(unitTag, 1, 5) == "group") then
         refreshWindow()
     end
-end)
+end
 
 local function isFreshRunState()
     if (not IsInstanceEndlessDungeon()) then
         return false
     end
 
-    local stage, cycle, arc
-    if (type(GetEndlessDungeonProgression) == "function") then
-        stage, cycle, arc = GetEndlessDungeonProgression()
-    elseif (ENDLESS_DUNGEON_MANAGER and type(ENDLESS_DUNGEON_MANAGER.GetProgression) == "function") then
-        stage, cycle, arc = ENDLESS_DUNGEON_MANAGER:GetProgression()
-    end
+    local stage, cycle, arc = ENDLESS_DUNGEON_MANAGER:GetProgression()
 
     -- A brand new or reset run is always at 1/1/1 with 0 active visions and 0 active verses
     if (arc == 1 and cycle == 1 and stage == 1) then
@@ -895,14 +856,9 @@ local function isFreshRunState()
     return false
 end
 
-EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerInit", EVENT_ENDLESS_DUNGEON_INITIALIZED, function(_, flags)
+local function dungeionOnInit(_, flags)
     if (IsInstanceEndlessDungeon()) then
-        local stage, cycle, arc
-        if (type(GetEndlessDungeonProgression) == "function") then
-            stage, cycle, arc = GetEndlessDungeonProgression()
-        elseif (ENDLESS_DUNGEON_MANAGER and type(ENDLESS_DUNGEON_MANAGER.GetProgression) == "function") then
-            stage, cycle, arc = ENDLESS_DUNGEON_MANAGER:GetProgression()
-        end
+        local stage, cycle, arc = ENDLESS_DUNGEON_MANAGER:GetProgression()
 
         -- Hourglass reset or new run always initializes at 1/1/1
         if (flags == ENDLESS_DUNGEON_INITIALIZE_FLAGS_NEW_RUN or (arc == 1 and cycle == 1 and stage == 1)) then
@@ -918,59 +874,27 @@ EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerInit", EVENT_ENDLESS_DUNGE
         end
     end
     AH.UpdateDuoTrackerVisibility()
-end)
+end
 
--- Built-in ESO event that fires when an Endless Dungeon run ends
-if (EVENT_ENDLESS_DUNGEON_COMPLETED) then
-    EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerCompleted", EVENT_ENDLESS_DUNGEON_COMPLETED, function()
+local function attemptsChanged(_, attemptsRemaining)
+    if (attemptsRemaining == 0) then
         AH.ResetDuoTracker()
-    end)
+    elseif (IsInstanceEndlessDungeon()) then
+        zo_callLater(function()
+            refreshWindow()
+        end, 300)
+    end
 end
 
--- Fires when Threads of Fate change (0 = run ended, 3 = Hourglass reset)
-if (EVENT_ENDLESS_DUNGEON_ATTEMPTS_REMAINING_CHANGED) then
-    EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerAttempts", EVENT_ENDLESS_DUNGEON_ATTEMPTS_REMAINING_CHANGED, function(_, attemptsRemaining)
-        if (attemptsRemaining == 0) then
+local function dungeonInitialized()
+    if (IsInstanceEndlessDungeon()) then
+        local stage, cycle, arc
+        stage, cycle, arc = ENDLESS_DUNGEON_MANAGER:GetProgression()
+
+        if (arc == 1 and cycle == 1 and stage == 1) then
             AH.ResetDuoTracker()
-        elseif (IsInstanceEndlessDungeon()) then
-            zo_callLater(function()
-                refreshWindow()
-            end, 300)
         end
-    end)
-end
-
--- Built-in ENDLESS_DUNGEON_MANAGER callback for in-place Hourglass resets
-if (ENDLESS_DUNGEON_MANAGER and type(ENDLESS_DUNGEON_MANAGER.RegisterCallback) == "function") then
-    ENDLESS_DUNGEON_MANAGER:RegisterCallback("DungeonInitialized", function()
-        if (IsInstanceEndlessDungeon()) then
-            local stage, cycle, arc
-            if (type(GetEndlessDungeonProgression) == "function") then
-                stage, cycle, arc = GetEndlessDungeonProgression()
-            elseif (type(ENDLESS_DUNGEON_MANAGER.GetProgression) == "function") then
-                stage, cycle, arc = ENDLESS_DUNGEON_MANAGER:GetProgression()
-            end
-
-            if (arc == 1 and cycle == 1 and stage == 1) then
-                AH.ResetDuoTracker()
-            end
-        end
-    end)
-end
-
--- Fires when Threads of Fate change (0 = run ended, 3 = Hourglass reset)
-if (EVENT_ENDLESS_DUNGEON_ATTEMPTS_REMAINING_CHANGED) then
-    EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerAttempts", EVENT_ENDLESS_DUNGEON_ATTEMPTS_REMAINING_CHANGED, function(_, attemptsRemaining)
-        if (IsInstanceEndlessDungeon()) then
-            if (attemptsRemaining == 0) then
-                AH.ResetDuoTracker()
-            else
-                zo_callLater(function()
-                    refreshWindow()
-                end, 300)
-            end
-        end
-    end)
+    end
 end
 
 local function updatePartnerNameFromGroup()
@@ -996,17 +920,13 @@ local function schedulePartnerNameUpdate()
     zo_callLater(updatePartnerNameFromGroup, 1500)
 end
 
-EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerGroupJoin", EVENT_GROUP_MEMBER_JOINED, schedulePartnerNameUpdate)
-EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerGroupLeft", EVENT_GROUP_MEMBER_LEFT, schedulePartnerNameUpdate)
-EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerGroupUpdate", EVENT_GROUP_UPDATE, schedulePartnerNameUpdate)
-
-EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerGroupUnit", EVENT_UNIT_CREATED, function(_, unitTag)
+local function unitCreated(_, unitTag)
     if (unitTag and string.sub(unitTag, 1, 5) == "group") then
         schedulePartnerNameUpdate()
     end
-end)
+end
 
-EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerActivated", EVENT_PLAYER_ACTIVATED, function()
+local function playerActivated()
     updatePartnerNameFromGroup()
     schedulePartnerNameUpdate()
 
@@ -1024,4 +944,20 @@ EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerActivated", EVENT_PLAYER_A
     end
 
     AH.UpdateDuoTrackerVisibility()
-end)
+end
+
+EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerStage", EVENT_ENDLESS_DUNGEON_STAGE_STARTED, stageStarted)
+EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerCycle", EVENT_ENDLESS_DUNGEON_CYCLE_STARTED, cycleStarted)
+EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerArc", EVENT_ENDLESS_DUNGEON_ARC_STARTED, onProgressionChanged)
+EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerAttempts", EVENT_ENDLESS_DUNGEON_ATTEMPTS_REMAINING_CHANGED, attemptsChanged)
+EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerBuffStack", EVENT_ENDLESS_DUNGEON_BUFF_STACK_COUNT_UPDATED, buffStackUpdated)
+EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerBuffs", EVENT_EFFECT_CHANGED, effectChanged)
+EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerInit", EVENT_ENDLESS_DUNGEON_INITIALIZED, dungeionOnInit)
+EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerCompleted", EVENT_ENDLESS_DUNGEON_COMPLETED, AH.ResetDuoTracker)
+EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerGroupJoin", EVENT_GROUP_MEMBER_JOINED, schedulePartnerNameUpdate)
+EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerGroupLeft", EVENT_GROUP_MEMBER_LEFT, schedulePartnerNameUpdate)
+EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerGroupUpdate", EVENT_GROUP_UPDATE, schedulePartnerNameUpdate)
+EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerGroupUnit", EVENT_UNIT_CREATED, unitCreated)
+EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerActivated", EVENT_PLAYER_ACTIVATED, playerActivated)
+
+ENDLESS_DUNGEON_MANAGER:RegisterCallback("DungeonInitialized", dungeonInitialized)
