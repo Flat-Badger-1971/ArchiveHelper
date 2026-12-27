@@ -710,30 +710,7 @@ function AH.RequestDuoTrackerSync()
     end, 250)
 end
 
-local function onProgressionChanged()
-    if (IsInstanceEndlessDungeon()) then
-        refreshWindow()
-    end
-end
-
 local verseSyncGen = 0
-
-local function stageStarted()
-    if (IsInstanceEndlessDungeon()) then
-        refreshWindow()
-        if (IsUnitGrouped("player")) then
-            zo_callLater(function()
-                AH.BroadcastDuoTrackerState()
-            end, 1500)
-        end
-    end
-end
-
-local function cycleStarted()
-    if (IsInstanceEndlessDungeon()) then
-        AH.ClearPartnerVerses()
-    end
-end
 
 local function buffStackUpdated()
     if (not IsInstanceEndlessDungeon()) then
@@ -876,16 +853,6 @@ local function dungeionOnInit(_, flags)
     AH.UpdateDuoTrackerVisibility()
 end
 
-local function attemptsChanged(_, attemptsRemaining)
-    if (attemptsRemaining == 0) then
-        AH.ResetDuoTracker()
-    elseif (IsInstanceEndlessDungeon()) then
-        zo_callLater(function()
-            refreshWindow()
-        end, 300)
-    end
-end
-
 local function dungeonInitialized()
     if (IsInstanceEndlessDungeon()) then
         local stage, cycle, arc
@@ -946,10 +913,11 @@ local function playerActivated()
     AH.UpdateDuoTrackerVisibility()
 end
 
-EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerStage", EVENT_ENDLESS_DUNGEON_STAGE_STARTED, stageStarted)
-EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerCycle", EVENT_ENDLESS_DUNGEON_CYCLE_STARTED, cycleStarted)
-EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerArc", EVENT_ENDLESS_DUNGEON_ARC_STARTED, onProgressionChanged)
-EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerAttempts", EVENT_ENDLESS_DUNGEON_ATTEMPTS_REMAINING_CHANGED, attemptsChanged)
+-- These events do not exist in the game
+--EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerStage", EVENT_ENDLESS_DUNGEON_STAGE_STARTED, stageStarted)
+--EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerCycle", EVENT_ENDLESS_DUNGEON_CYCLE_STARTED, cycleStarted)
+--EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerArc", EVENT_ENDLESS_DUNGEON_ARC_STARTED, onProgressionChanged)
+--EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerAttempts", EVENT_ENDLESS_DUNGEON_ATTEMPTS_REMAINING_CHANGED, attemptsChanged)
 EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerBuffStack", EVENT_ENDLESS_DUNGEON_BUFF_STACK_COUNT_UPDATED, buffStackUpdated)
 EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerBuffs", EVENT_EFFECT_CHANGED, effectChanged)
 EVENT_MANAGER:RegisterForEvent(AH.Name .. "_DuoTrackerInit", EVENT_ENDLESS_DUNGEON_INITIALIZED, dungeionOnInit)
