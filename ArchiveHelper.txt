@@ -1,7 +1,7 @@
 ## Title: Archive Helper
 ## Description: Marks versions and visions on the buff selector for achievement requirements, avatars and favourites
 ## Author: Flat Badger
-## APIVersion: 101051 101052
+## APIVersion: 101051
 ## AddOnVersion: 1600
 ## Version: 1.6.0
 ## SavedVariables: ArchiveHelperSavedVars
