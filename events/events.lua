@@ -3,6 +3,8 @@ local tomeName = GetString(ARCHIVEHELPER_TOMESHELL):lower()
 local lastStun = 0
 local lastMapId = 0
 local sourceIds = {}
+---@type EventManager
+local em = AH.EventManager
 
 local function onSelectorHiding()
     if (AH.Notice) then
@@ -97,23 +99,9 @@ local function onSelecting(_, buffControl)
     AH.SelectedBuff = GetEndlessDungeonBuffSelectorBucketTypeChoice(buffControl.bucketType)
 end
 
-local function onCompassUpdate()
-    if (AH.InsideArchive and AH.Vars.CheckQuestItems and AH.InCombat) then
-        if (AH.FoundQuestItem == false) then
-            ---@diagnostic disable-next-line: undefined-field
-            local numPins = COMPASS.container:GetNumCenterOveredPins()
-
-            if (numPins > 0) then
-                for pin = 1, numPins do
-                    ---@diagnostic disable-next-line: undefined-field
-                    local pinType = COMPASS.container:GetCenterOveredPinType(pin)
-
-                    if (pinType == MAP_PIN_TYPE_QUEST_INTERACT) then
-                        AH.FoundQuestItem = true
-                    end
-                end
-            end
-        end
+local function onItemDetected(_, itemInfo)
+    if (itemInfo == "QuestItem") then
+        AH.FoundQuestItem = true
     end
 end
 
@@ -255,7 +243,9 @@ local function auditorCheck()
             local cooldown = GetCollectibleCooldownAndDuration(AH.AUDITOR)
 
             if (cooldown == 0) then
-                UseCollectible(AH.AUDITOR, GAMEPLAY_ACTOR_CATEGORY_PLAYER)
+                zo_callLater(function()
+                    UseCollectible(AH.AUDITOR, GAMEPLAY_ACTOR_CATEGORY_PLAYER)
+                end, 500)
             end
         end
     end
@@ -325,6 +315,7 @@ local function resetValues()
     ZO_ClearNumericallyIndexedTable(AH.bosses)
     ZO_ClearNumericallyIndexedTable(sourceIds)
     AH.FoundQuestItem = false
+    em:SetQuestItemFound(false)
     AH.InsideArchive = IsInstanceEndlessDungeon() and (GetCurrentMapId() ~= AH.ArchiveIndex)
     ZO_ClearNumericallyIndexedTable(AH.Shards)
     tomesFound = 0
@@ -385,14 +376,6 @@ local function onDungeonInitialised()
                 end
             end
         end
-    end
-end
-
-local function onQuestCounterChanged(_, journalIndex)
-    local indexes = AH.GetArchiveQuestIndexes(true)
-
-    if (ZO_IsElementInNumericallyIndexedTable(indexes, journalIndex)) then
-        AH.FoundQuestItem = false
     end
 end
 
@@ -760,17 +743,17 @@ function AH.SetupHooks()
     SecurePostHook(_G[AH.SELECTOR], "CommitChoice", onChoiceCommitted)
     SecurePostHook(_G[AH.SELECTOR], "OnShowing", onShowing)
     SecurePostHook(_G[AH.SELECTOR], "SelectBuff", onSelecting)
-    SecurePostHook(COMPASS, "OnUpdate", onCompassUpdate)
     SecurePostHook(CENTER_SCREEN_ANNOUNCE, "AddMessageWithParams", onMessage)
     ZO_PreHook(BOSS_BAR, "AddBoss", AH.OnNewBoss)
 end
 
 function AH.SetupEvents()
+    em:RegisterForEvent(em.EVENT_ITEM_DETECTED, onItemDetected)
+
     EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_ACHIEVEMENT_UPDATED, AH.FindMissingAbilityIds)
     EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_ACHIEVEMENT_AWARDED, AH.FindMissingAbilityIds)
     EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_PLAYER_ACTIVATED, onPlayerActivated)
     EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_ENDLESS_DUNGEON_INITIALIZED, onDungeonInitialised)
-    EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_QUEST_CONDITION_COUNTER_CHANGED, onQuestCounterChanged)
     EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_PLAYER_STUNNED_STATE_CHANGED, onStunned)
     EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED, onHotBarChange)
     EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_LEADER_UPDATE, onLeaderUpdate)

@@ -47,10 +47,15 @@ L(
     "FABLED_TOOLTIP",
     "This feature will not work with Lykeions Fabled Marker addon to avoid both addons trying to mark the same things."
 )
+L("FILERS_WING_FAIL", "escaped")
+L("FILERS_WING_SUCCESS", "stopped")
 L("FLAMESHAPER", "Flame-Shaper")
 L("GW", "Gw the Pilferer")
 L("GW_MARKER", "Add Target Marker to Gw the Pilferer")
 L("GW_PLAY", "Play warning when Gw has been marked")
+L("HAEFAL_FAIL", "caught")
+L("HAEFAL_START", "strength")
+L("HAEFAL_SUCCESS", "defeated")
 L("HERD", "Herd the Ghost Lights")
 L("HERD_FAIL", "Enough")      -- You Did Not Herd Enough Ghostlights
 L("HERD_SUCCESS", "Returned") -- You Successfully Returned the Ghostlights
@@ -89,6 +94,8 @@ L("SHOW_TERRAIN_WARNING", "Show warnings for terrain damage")
 L("SHOW_THEATRE_WARNING", "Show warnings in the Theatre of War")
 L("SLASH_MISSING", "missing")
 L("STACKS", "Stack count")
+L("THEATRE_FAIL", "bested")
+L("THEATRE_SUCCESS", "defeated")
 L("TOMESHELL", "Tomeshell")
 L("TOMESHELL_COUNT", "<<1[0 remaining/1 remaining/$d remaining]>>")
 L("USE_AUTO_AVOID", "Use automatic avoids")

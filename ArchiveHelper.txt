@@ -27,15 +27,17 @@ data/abilities.lua
 misc/maintenance.lua
 misc/achievements.lua
 misc/alarms.lua
-misc/events.lua
+events/eventManager.lua 
+events/events.lua
 misc/markers.lua
 misc/slash.lua
 misc/utility.lua
 
+
 ui/icons.lua
 ui/buffSelector.lua
-ui/ui.lua
 ui/duoTracker.lua
+ui/ui.lua
 
 settings/settings.lua
 

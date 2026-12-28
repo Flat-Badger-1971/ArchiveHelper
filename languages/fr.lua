@@ -45,11 +45,15 @@ L(
     "FABLED_TOOLTIP",
     "Cette fonctionnalité ne fonctionnera pas avec l'addon Lykeion's Fabled Marker afin d'éviter que les deux addons n'essaient de marquer les mêmes choses."
 )
-
+L("FILERS_WING_FAIL", "échappés")
+L("FILERS_WING_SUCCESS", "arrêté")
 L("FLAMESHAPER", "Façonne-feu")
 L("GW", "Gw le pillard")
 L("GW_MARKER", "Ajouter un marqueur de cible sur Gw le pillard")
 L("GW_PLAY", "Jouer un son quand Gw est marqué")
+L("HAEFAL_FAIL", "capturé")
+L("HAEFAL_START", "force")
+L("HAEFAL_SUCCESS", "vaincu")
 L("HERD", "Rassemblez les lueurs fantômes")
 L("HERD_FAIL", "assez")     -- Vous n'avez pas assez rassemblé de lueurs fantômes
 L("HERD_SUCCESS", "ramené") -- Vous avez ramené les lueurs fantômes
@@ -93,6 +97,8 @@ L("SHOW_SELECTION_DISPLAY_NAME", "Utiliser le nom d'affichage")
 L("SHOW_SELECTION_DISPLAY_NAME_TOOLTIP", "Utiliser le nom d'affichage au lieu du nom du personnage")
 L("SLASH_MISSING", "manquant")
 L("STACKS", "Nombre de bienfaits cumulés")
+L("THEATRE_FAIL", "battu")
+L("THEATRE_SUCCESS", "vaincu")
 L("TOMESHELL", "Tome-carapace")
 L("TOMESHELL_COUNT", "<<1[0 restants/1 restant/$d restants]>>")
 L("USE_AUTO_AVOID", "Marquer automatiquement les Indésirables")

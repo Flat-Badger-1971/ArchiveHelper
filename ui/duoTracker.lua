@@ -838,7 +838,7 @@ local function dungeionOnInit(_, flags)
         local stage, cycle, arc = ENDLESS_DUNGEON_MANAGER:GetProgression()
 
         -- Hourglass reset or new run always initializes at 1/1/1
-        if (flags == ENDLESS_DUNGEON_INITIALIZE_FLAGS_NEW_RUN or (arc == 1 and cycle == 1 and stage == 1)) then
+        if (flags == (arc == 1 and cycle == 1 and stage == 1)) then
             AH.ResetDuoTracker()
             -- Re-verify after 500ms once server finishes stripping old buffs
             zo_callLater(function()

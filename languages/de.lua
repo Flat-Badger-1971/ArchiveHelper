@@ -46,11 +46,15 @@ L(
     "FABLED_TOOLTIP",
     "Diese Funktion wird nicht zusammen mit Lykeions Fabled Marker Addon funktionieren, da sonst beide Addons die gleichen Dinge markieren würden."
 )
-
+L("FILERS_WING_FAIL", "entkamen")
+L("FILERS_WING_SUCCESS", "aufgehalten")
 L("FLAMESHAPER", "Flammenformer")
 L("GW", "Gw Langfinger")
 L("GW_MARKER", "Zielmarkierungen zu Gw Langfinger hinzufügen")
 L("GW_PLAY", "Warnung bei ankommenden Gw abspielen")
+L("HAEFAL_FAIL", "gefangen")
+L("HAEFAL_START", "Stärke")
+L("HAEFAL_SUCCESS", "besiegt")
 L("HERD", "Hütet die Geisterlichter")
 L("HERD_FAIL", "ausreichend")    -- Ihr habt nicht ausreichend Geisterlichter gehütet
 L("HERD_SUCCESS", "erfolgreich") -- Ihr habt die Geisterlichter erfolgreich zurückgebracht
@@ -89,6 +93,8 @@ L("SHOW_TERRAIN_WARNING", "Warnungen für Geländeschäden anzeigen")
 L("SHOW_THEATRE_WARNING", "Show warnings in the Theatre of War")
 L("SLASH_MISSING", "fehlende")
 L("STACKS", "Anzahl der Stapel")
+L("THEATRE_FAIL", "geschlagen")
+L("THEATRE_SUCCESS", "besiegt")
 L("TOMESHELL", "Buchsiedler")
 L("TOMESHELL_COUNT", "<<1[0 verbleibend/1 verbleibend/$d verbleibend]>>")
 L("USE_AUTO_AVOID", "Automatische Markierungen benutzen")

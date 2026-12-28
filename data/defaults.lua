@@ -36,6 +36,7 @@ ArchiveHelper = {
     },
     ArchiveIndex = 2407,
     ArchiveQuests = { GetQuestName(7091), GetQuestName(7101), GetQuestName(7102) },
+    QuestIndices = { 7091, 7101, 7102 },
     CrossingOptions = {
         "1542L36",
         "1624R53",
@@ -62,7 +63,7 @@ ArchiveHelper = {
     TerrainWarnings = true,
     Tomeshells = { Solo = 4, Duo = 8 },
     DATA_ID = 428, -- map id for libDataShare
-    DEBUG = false,
+    DEBUG = true,
     ICONS = {
         ACH = { name = "login/login_icon_yield", colour = { 1, 0, 0, 1 } },
         FAV = { name = "campaign/overview_indexicon_bonus_down", colour = { 0, 1, 0, 1 } },
@@ -75,7 +76,7 @@ ArchiveHelper = {
     LF = string.char(10),
     MAPS = {
         TREACHEROUS_CROSSING = { id = 2420, name = GetString(ARCHIVEHELPER_MAP_TREACHEROUS_CROSSING) },
-        HAEFELS_BUTCHERY = { id = 2421, name = GetString(ARCHIVEHELPER_MAP_HAEFELS_BUTCHERY) },
+        HAEFALS_BUTCHERY = { id = 2421, name = GetString(ARCHIVEHELPER_MAP_HAEFALS_BUTCHERY) },
         FILERS_WING = { id = 2422, name = GetString(ARCHIVEHELPER_MAP_FILERS_WING) },
         ECHOING_DEN = { id = 2423, name = GetString(ARCHIVEHELPER_MAP_ECHOING_DEN) },
         THEATRE_OF_WAR = { id = 2424, name = GetString(ARCHIVEHELPER_MAP_THEATRE_OF_WAR) },
