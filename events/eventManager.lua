@@ -160,9 +160,11 @@ end
 
 local function onChoiceCommitted(self)
     if (self.SelectedBuff) then
-        local name = GetAbilityName(self.SelectedBuff, "player")
+        local selectedBuff = self.SelectedBuff
+        local name = GetAbilityName(selectedBuff, "player")
 
-        self:Fire(self.EVENT_BUFF_SELECTED, { abilityId = self.SelectedBuff, name = name, unitName = self.player })
+        self:Fire(self.EVENT_BUFF_SELECTED, { abilityId = selectedBuff, name = name, unitName = self.player })
+        self.SelectedBuff = 0
     end
 end
 
@@ -508,6 +510,7 @@ function em:Fire(event, eventData)
     local eventName = self.EVENTS[event]
 
     if (event == self.EVENT_BUFF_SELECTED) then
+        self:d("Buff selected event fired", eventData.unitTag, eventData.abilityId, eventData.name, eventData.unitName)
         self:FireCallbacks(eventName, eventData.unitTag, eventData.abilityId, eventData.name, eventData.unitName)
     elseif (event == self.EVENT_MARAUDER_SPAWNED) then
         self:FireCallbacks(eventName, eventData.name)
@@ -612,9 +615,16 @@ function em:GetQuestItemFound()
     return self.FoundQuestItem
 end
 
-function em:d(message)
+function em:d(...)
     if (self.debug) then
-        d("AHem: " .. tostring(message))
+        local values = {}
+
+        for index = 1, select("#", ...) do
+            local value = select(index, ...)
+            table.insert(values, value == nil and "nil" or tostring(value))
+        end
+
+        d("AHem: " .. table.concat(values, " "))
     end
 end
 

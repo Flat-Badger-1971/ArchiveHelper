@@ -28,42 +28,37 @@ local function encode(abilityId, count)
     return tonumber(string.format("%d%06d%d", AH.SHARE.ABILITY, abilityId, count))
 end
 
-local function onChoiceCommitted()
-    if (AH.SelectedBuff) then
-        local avatar = AH.IsAvatar(AH.SelectedBuff)
+local function onBuffSelected(_, _, abilityId)
+    local avatar = AH.IsAvatar(abilityId)
 
-        if (avatar) then
-            AH.Vars.AvatarVisionCount[avatar] = AH.Vars.AvatarVisionCount[avatar] + 1
+    if (avatar) then
+        AH.Vars.AvatarVisionCount[avatar] = AH.Vars.AvatarVisionCount[avatar] + 1
 
-            if (AH.Vars.AvatarVisionCount[avatar] == 4) then
-                AH.Vars.AvatarVisionCount[avatar] = 0
-            end
+        if (AH.Vars.AvatarVisionCount[avatar] == 4) then
+            AH.Vars.AvatarVisionCount[avatar] = 0
         end
-
-        local selected = AH.SelectedBuff
-
-        zo_callLater(
-            function()
-                local abilityInfo = AH.ABILITIES[selected]
-                local abilityType = abilityInfo.type or AH.TYPES.VERSE
-                local count
-
-                if (avatar) then
-                    count = AH.Vars.AvatarVisionCount[avatar] or 0
-                else
-                    local counts = ENDLESS_DUNGEON_MANAGER:GetAbilityStackCountTable(abilityType)
-                    count = counts[selected] or 0
-                end
-
-                AH.GroupChat(encode(selected, count))
-                AH.ShareData(AH.SHARE.ABILITY, selected, nil, count)
-                CALLBACK_MANAGER:FireCallbacks("ArchiveHelperBuffSelectionCommitted")
-            end,
-            500
-        )
-
-        AH.SelectedBuff = nil
     end
+
+    zo_callLater(
+        function()
+            local abilityInfo = AH.ABILITIES[abilityId]
+            local abilityType = abilityInfo.type or AH.TYPES.VERSE
+            local count
+
+            if (avatar) then
+                count = AH.Vars.AvatarVisionCount[avatar] or 0
+            else
+                local counts = ENDLESS_DUNGEON_MANAGER:GetAbilityStackCountTable(abilityType)
+                count = counts[abilityId] or 0
+            end
+
+            AH.GroupChat(encode(abilityId, count))
+            AH.ShareData(AH.SHARE.ABILITY, abilityId, nil, count)
+            CALLBACK_MANAGER:FireCallbacks("ArchiveHelperBuffSelectionCommitted")
+            em:d("Buff selected", abilityId, count)
+        end,
+        500
+    )
 end
 
 local function checkNotice()
@@ -93,10 +88,6 @@ local function onShowing()
     AH.ShowingBuffs = true
     checkNotice()
     CALLBACK_MANAGER:FireCallbacks("ArchiveHelperBuffSelectorShowing")
-end
-
-local function onSelecting(_, buffControl)
-    AH.SelectedBuff = GetEndlessDungeonBuffSelectorBucketTypeChoice(buffControl.bucketType)
 end
 
 local function onItemDetected(_, itemInfo)
@@ -740,15 +731,14 @@ end
 
 function AH.SetupHooks()
     SecurePostHook(_G[AH.SELECTOR], "OnHiding", onSelectorHiding)
-    SecurePostHook(_G[AH.SELECTOR], "CommitChoice", onChoiceCommitted)
     SecurePostHook(_G[AH.SELECTOR], "OnShowing", onShowing)
-    SecurePostHook(_G[AH.SELECTOR], "SelectBuff", onSelecting)
     SecurePostHook(CENTER_SCREEN_ANNOUNCE, "AddMessageWithParams", onMessage)
     ZO_PreHook(BOSS_BAR, "AddBoss", AH.OnNewBoss)
 end
 
 function AH.SetupEvents()
     em:RegisterForEvent(em.EVENT_ITEM_DETECTED, onItemDetected)
+    em:RegisterForEvent(em.EVENT_BUFF_SELECTED, onBuffSelected)
 
     EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_ACHIEVEMENT_UPDATED, AH.FindMissingAbilityIds)
     EVENT_MANAGER:RegisterForEvent(AH.Name, EVENT_ACHIEVEMENT_AWARDED, AH.FindMissingAbilityIds)
