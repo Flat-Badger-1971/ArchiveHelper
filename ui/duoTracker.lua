@@ -275,25 +275,26 @@ function refreshWindow()
         ((trackerData.partner.name and trackerData.partner.name ~= "") and trackerData.partner.name or "Partner")
 
     local stage, cycle, arc, maxAttempts, attemptsRemaining
-    if (IsInstanceEndlessDungeon() and ENDLESS_DUNGEON_MANAGER) then
+        if (IsInstanceEndlessDungeon() and ENDLESS_DUNGEON_MANAGER) then
         stage, cycle, arc = ENDLESS_DUNGEON_MANAGER:GetProgression()
         attemptsRemaining = ENDLESS_DUNGEON_MANAGER:GetAttemptsRemaining()
-        maxAttempts = math.max(3, attemptsRemaining)
 
         local liveVerses = getPlayerActiveBuffsByType(ENDLESS_DUNGEON_BUFF_TYPE_VERSE, "player")
         local liveVisions = getPlayerActiveBuffsByType(ENDLESS_DUNGEON_BUFF_TYPE_VISION, "player")
 
         -- Detect Reset Hourglass or timeout reset: progression is back at 1/1/1 with 0 live buffs,
-        -- while our tracker still holds old visions/verses from a previous run
+        -- while our tracker still holds old visions/verses/maxThreads from a previous run
         if (arc == 1 and cycle == 1 and stage == 1 and #liveVisions == 0 and #liveVerses == 0) then
             local hadStoredData = (#(trackerData.player.visions or {}) > 0)
                 or (#(trackerData.player.verses or {}) > 0)
                 or (#(trackerData.partner.visions or {}) > 0)
                 or (#(trackerData.partner.verses or {}) > 0)
+                or (trackerData.maxThreads ~= nil)
 
             if (hadStoredData) then
                 trackerData.player = { name = pName, verses = {}, visions = {} }
                 trackerData.partner = { name = oName, verses = {}, visions = {} }
+                trackerData.maxThreads = nil
                 if (AH.BroadcastDuoTrackerState) then
                     AH.BroadcastDuoTrackerState()
                 end
@@ -306,6 +307,11 @@ function refreshWindow()
         else
             trackerData.player.verses = liveVerses
             trackerData.player.visions = liveVisions
+        end
+
+        if (attemptsRemaining ~= nil) then
+            trackerData.maxThreads = math.max(3, trackerData.maxThreads or 0, attemptsRemaining)
+            maxAttempts = trackerData.maxThreads
         end
     else
         -- Outside the Archive: Verses expire when leaving, so clear stale Verses in Preview mode
@@ -513,6 +519,7 @@ function AH.ResetDuoTracker()
 
     trackerData.player = { name = getDisplayName("player"), verses = {}, visions = {} }
     trackerData.partner = { name = partnerName, verses = {}, visions = {} }
+    trackerData.maxThreads = nil
 
     if (AH.Vars and AH.Vars.DuoTrackerPosition) then
         AH.Vars.DuoTrackerPosition.height = 150
